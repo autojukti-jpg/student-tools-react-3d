@@ -8,11 +8,11 @@ import { PageTransition } from '../components/MotionPrimitives';
 export const CommunityPage: React.FC = () => {
   const { posts, postsLoading, addPost, reportPost, deletePost, user } = useApp();
   // 'অন্যান্য' is the shared database value from the main site; shown as 'Other'.
-  const CATEGORIES = ['SSC', 'HSC', 'Diploma', 'BSc', 'Job', 'অন্যান্য'];
+  const CATEGORIES = ['Undergraduate', 'Masters', 'PhD', 'Study Abroad', 'Jobs', 'Other'];
   const categoryLabel = (c: string) => (c === 'অন্যান্য' ? 'Other' : c);
   const [groupFilter, setGroupFilter] = useState('ALL');
   const [title, setTitle] = useState('');
-  const [group, setGroup] = useState('SSC');
+  const [group, setGroup] = useState('Undergraduate');
     const [content, setContent] = useState('');
   const [lastPostTime, setLastPostTime] = useState<number>(0);
   const [notice, setNotice] = useState('');

@@ -270,7 +270,6 @@ export const StudyAbroadPage: React.FC = () => {
                   <option value="DE">Germany</option>
                   <option value="UK">United Kingdom</option>
                   <option value="CA">Canada</option>
-                  <option value="BD">Bangladesh</option>
                 </select>
               </div>
               {filteredHousing.map((h) => (

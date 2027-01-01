@@ -34,7 +34,7 @@ export const HomePage: React.FC = () => {
   const popularTools = [
     {
       title: 'Global & BD GPA Calculators',
-      desc: 'US 4.0, UK Honours, ECTS, SSC, HSC, Diploma & BSc CGPA with configurable grading scales.',
+      desc: 'US 4.0, UK Honours, ECTS, Canada & India GPA scales with a target CGPA planner.',
       to: '/calculators',
       icon: Calculator,
     },
@@ -52,7 +52,7 @@ export const HomePage: React.FC = () => {
     },
     {
       title: 'ATS CV & Resume Builder',
-      desc: 'International & Bangladesh resume formats, cover letter draft & print-to-PDF export.',
+      desc: 'International resume formats (ATS, Europass, Modern), cover letter draft & print-to-PDF export.',
       to: '/cv-builder',
       icon: FileText,
     },
@@ -63,7 +63,7 @@ export const HomePage: React.FC = () => {
       icon: Globe,
     },
     {
-      title: 'Career & BD Govt Circulars',
+      title: 'Career & Internships Worldwide',
       desc: 'Internships, remote jobs, graduate routes, status tracker & BPSC/Teletalk circulars.',
       to: '/career',
       icon: Briefcase,
@@ -74,7 +74,7 @@ export const HomePage: React.FC = () => {
     <PageTransition>
       <SEO
         title="Home"
-        description="Student Tools by AutoJukti — Global and Bangladesh student platform for AI study, GPA calculators, verified scholarships, IELTS prep, and career tools."
+        description="Student Tools by AutoJukti — Global student platform for AI study, GPA calculators, verified scholarships, IELTS prep, and career tools."
         path="/"
       />
 
@@ -146,7 +146,7 @@ export const HomePage: React.FC = () => {
                   <HeroGlobe3D />
                 </Suspense>
                 <p className="pb-2 text-center text-[11px] text-slate-400">
-                  Drag to explore • Live arcs connecting Dhaka with UK, Germany, US, Canada, Japan & Australia
+                  Drag to explore • Live arcs connecting study hubs across UK, Germany, US, Canada, Japan & Australia
                 </p>
               </div>
             </div>
@@ -160,7 +160,7 @@ export const HomePage: React.FC = () => {
           <Card hoverable className="flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between">
-                <Badge variant="accent">Bangladesh Pathway</Badge>
+                <Badge variant="accent">Global Pathway</Badge>
                 <BookOpen className="h-5 w-5 text-horizon-emerald" />
               </div>
               <h2 className="mt-4 font-display text-xl font-bold text-horizon-heading">
@@ -172,13 +172,13 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link to="/calculators" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
-                SSC / HSC / Diploma GPA
+                GPA / CGPA Calculator
               </Link>
               <Link to="/career" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
-                BD Govt Jobs
+                Global Job Portals
               </Link>
               <Link to="/books" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
-                NCTB Books & Prep
+                Textbooks & Prep
               </Link>
             </div>
           </Card>
@@ -362,7 +362,7 @@ export const HomePage: React.FC = () => {
                 <Card key={j.id} hoverable className="p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <Badge variant={j.type === 'BD Govt Job' ? 'accent' : 'primary'}>
+                      <Badge variant={'primary'}>
                         {j.country} • {j.type}
                       </Badge>
                       <h3 className="mt-1.5 text-sm font-bold text-horizon-heading">{j.title}</h3>

@@ -109,8 +109,8 @@ function makeEarthTexture(): THREE.CanvasTexture {
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, w, h);
 
-  COUNTRIES.forEach(([name, polys], i) => {
-    const fill = name === 'Bangladesh' ? '#10b981' : LAND_COLORS[i % LAND_COLORS.length];
+  COUNTRIES.forEach(([, polys], i) => {
+    const fill = LAND_COLORS[i % LAND_COLORS.length];
     drawCountry(ctx, polys, w, h, fill, 'rgba(191,219,254,0.85)');
   });
 
@@ -132,7 +132,6 @@ function makeEarthTexture(): THREE.CanvasTexture {
     ctx.shadowBlur = 0;
   });
 
-  // Bangladesh name beside its land (too small for the auto label)
   ctx.font = '700 17px Inter, sans-serif';
   ctx.fillStyle = '#a7f3d0';
   ctx.shadowColor = 'rgba(0,0,0,0.65)';
@@ -177,7 +176,7 @@ function latLonToVec3(lat: number, lon: number, radius: number): THREE.Vector3 {
 }
 
 const STUDY_HUBS: { name: string; lat: number; lon: number; color: string; size?: number }[] = [
-  { name: 'Dhaka', lat: 23.81, lon: 90.41, color: '#34d399', size: 0.045 },
+  { name: 'Singapore', lat: 1.35, lon: 103.82, color: '#34d399', size: 0.045 },
   { name: 'London', lat: 51.5, lon: -0.12, color: '#93c5fd', size: 0.034 },
   { name: 'Berlin', lat: 52.52, lon: 13.4, color: '#93c5fd', size: 0.034 },
   { name: 'New York', lat: 40.71, lon: -74.0, color: '#93c5fd', size: 0.034 },
@@ -317,9 +316,9 @@ export const HeroGlobe3D: React.FC<{ isDark?: boolean }> = () => {
     <div className="flex h-full w-full items-center justify-center rounded-2xl border border-white/10 bg-[#102340]/80 p-6 text-center">
       <div>
         <div className="mx-auto mb-4 h-28 w-28 rounded-full border-2 border-blue-400/40 bg-gradient-to-br from-blue-500/20 to-emerald-500/15" />
-        <p className="text-sm font-semibold text-white">Global & Bangladesh Study Network</p>
+        <p className="text-sm font-semibold text-white">Global Study Network</p>
         <p className="mt-1 text-xs text-slate-300">
-          Dhaka • London • Berlin • New York • Toronto • Tokyo • Sydney
+          Singapore • London • Berlin • New York • Toronto • Tokyo • Sydney
         </p>
       </div>
     </div>

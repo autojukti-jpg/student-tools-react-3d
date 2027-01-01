@@ -1,6 +1,6 @@
 export type ThemeMode = 'light' | 'dark';
 export type Language = 'en';
-export type CountryCode = 'BD' | 'US' | 'UK' | 'CA' | 'DE' | 'AU' | 'JP' | 'GLOBAL';
+export type CountryCode = 'US' | 'UK' | 'CA' | 'DE' | 'AU' | 'JP' | 'GLOBAL';
 export type UserRole = 'student' | 'moderator' | 'admin';
 export type PlanTier = 'free' | 'premium';
 
@@ -30,7 +30,6 @@ export interface Scholarship {
   eligibilitySummary: string;
   minGpa: number;
   officialUrl: string;
-  isBangladeshFocused?: boolean;
 }
 
 export interface JobOpportunity {
@@ -38,7 +37,7 @@ export interface JobOpportunity {
   title: string;
   organization: string;
   country: CountryCode;
-  type: 'Internship' | 'Remote' | 'Part-Time' | 'Graduate' | 'BD Govt Job';
+  type: 'Internship' | 'Remote' | 'Part-Time' | 'Graduate';
   category: string;
   officialUrl: string;
   deadline?: string;
@@ -81,7 +80,7 @@ export interface BookResource {
   id: string;
   title: string;
   authorOrPublisher: string;
-  category: 'Bangladesh Academic' | 'Admission Prep' | 'Global Textbook' | 'IELTS & TOEFL' | 'Research';
+  category: 'Admission Prep' | 'Global Textbook' | 'IELTS & TOEFL' | 'Research';
   level: string;
   officialUrl: string;
   description: string;
@@ -102,6 +101,6 @@ export interface Announcement {
   id: string;
   title: string;
   message: string;
-  audience: 'All' | 'Bangladesh' | 'International';
+  audience: 'All' | 'International';
   createdAt: string;
 }

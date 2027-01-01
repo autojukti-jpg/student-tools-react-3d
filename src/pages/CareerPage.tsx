@@ -68,8 +68,8 @@ export const CareerPage: React.FC = () => {
   return (
     <PageTransition>
       <SEO
-        title="Career, Internships & Bangladesh Govt Jobs"
-        description="Discover verified international internships, remote jobs, graduate positions, and Bangladesh Government job circulars with an integrated application tracker."
+        title="Career, Internships & Student Jobs Worldwide"
+        description="Discover international internships, remote jobs and graduate positions on official portals, with an integrated application tracker."
         path="/career"
       />
 
@@ -77,12 +77,12 @@ export const CareerPage: React.FC = () => {
         {/* Premium Job Discovery Hero */}
         <section className="rounded-3xl border border-horizon-border bg-horizon-surface p-6 shadow-card sm:p-8 lg:p-10">
           <div className="max-w-3xl">
-            <Badge variant="primary">Global & Bangladesh Career Discovery</Badge>
+            <Badge variant="primary">Global Career Discovery</Badge>
             <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-horizon-text sm:text-4xl">
               Find Verified Internships, Graduate Roles & Govt Jobs
             </h1>
             <p className="mt-2.5 text-sm leading-relaxed text-horizon-subtext sm:text-base">
-              Search official career portals across Bangladesh and international destinations, track
+              Search official career portals across international destinations, track
               your application status, and apply directly with zero middlemen.
             </p>
           </div>
@@ -109,7 +109,6 @@ export const CareerPage: React.FC = () => {
                 className="w-full rounded-xl border border-transparent bg-horizon-surface py-2.5 pl-9 pr-3 text-xs font-medium text-horizon-text focus:border-horizon-primary focus:outline-none"
               >
                 <option value="ALL">All Locations</option>
-                <option value="BD">Bangladesh</option>
                 <option value="GLOBAL">Global / Remote</option>
                 <option value="UK">United Kingdom</option>
                 <option value="DE">Germany</option>
@@ -129,7 +128,6 @@ export const CareerPage: React.FC = () => {
                 <option value="Remote">Remote</option>
                 <option value="Part-Time">Part-Time</option>
                 <option value="Graduate">Graduate Position</option>
-                <option value="BD Govt Job">Bangladesh Govt Job</option>
               </select>
             </div>
 
@@ -228,7 +226,7 @@ export const CareerPage: React.FC = () => {
                         </div>
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant={job.type === 'BD Govt Job' ? 'accent' : 'primary'}>
+                            <Badge variant={'primary'}>
                               {job.type}
                             </Badge>
                             <Badge variant="neutral">{job.country}</Badge>

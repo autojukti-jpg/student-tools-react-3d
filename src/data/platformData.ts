@@ -9,7 +9,6 @@ import {
 } from '../types';
 
 export const COUNTRIES: { code: CountryCode; name: string; currency: string; rateFromUSD: number }[] = [
-  { code: 'BD', name: 'Bangladesh', currency: 'BDT', rateFromUSD: 119.5 },
   { code: 'US', name: 'United States', currency: 'USD', rateFromUSD: 1 },
   { code: 'UK', name: 'United Kingdom', currency: 'GBP', rateFromUSD: 0.79 },
   { code: 'CA', name: 'Canada', currency: 'CAD', rateFromUSD: 1.39 },
@@ -69,7 +68,7 @@ export const VERIFIED_SCHOLARSHIPS: Scholarship[] = [
     fundingType: 'Fully Funded',
     subjects: ['Engineering', 'Natural Sciences', 'Social Sciences', 'Japanese Studies'],
     deadline: 'May – June (Embassy Track)',
-    eligibilitySummary: 'High academic standing; nominated through Embassy of Japan in applicant country (including Dhaka).',
+    eligibilitySummary: 'High academic standing; nominated through the Embassy of Japan in the applicant country.',
     minGpa: 3.3,
     officialUrl: 'https://www.studyinjapan.go.jp/en/planning/scholarship/',
   },
@@ -87,55 +86,65 @@ export const VERIFIED_SCHOLARSHIPS: Scholarship[] = [
     officialUrl: 'https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en',
   },
   {
-    id: 'sch-pmeat-bd',
-    title: "Prime Minister's Education Assistance Trust (PMEAT) Stipends",
-    provider: 'Government of Bangladesh',
-    country: 'BD',
-    degreeLevel: 'Undergraduate',
-    fundingType: 'Partially Funded',
-    subjects: ['Science', 'Arts', 'Commerce', 'Madrasah', 'Technical'],
-    deadline: 'Check Official Portal',
-    eligibilitySummary: 'Bangladeshi students enrolled in recognized secondary, higher secondary, and undergraduate institutions.',
-    minGpa: 2.5,
-    officialUrl: 'https://pmeat.gov.bd/',
-    isBangladeshFocused: true,
+    id: 'sch-commonwealth', title: 'Commonwealth Scholarships', provider: 'UK Government (FCDO)',
+    country: 'UK', degreeLevel: 'Masters', fundingType: 'Fully Funded',
+    subjects: ['All Subjects', 'Development', 'Health', 'Education'], deadline: 'October – December (Annual Cycle)',
+    eligibilitySummary: 'Citizens of eligible Commonwealth countries; apply through your nominating agency.',
+    minGpa: 3.0, officialUrl: 'https://cscuk.fcdo.gov.uk/',
   },
   {
-    id: 'sch-ugc-bd',
-    title: 'University Grants Commission (UGC) Bangladesh Fellowships',
-    provider: 'UGC Bangladesh',
-    country: 'BD',
-    degreeLevel: 'PhD',
-    fundingType: 'Partially Funded',
-    subjects: ['Engineering', 'Science', 'Social Science', 'Arts'],
-    deadline: 'Annual Circular',
-    eligibilitySummary: 'Bangladeshi university faculty and researchers pursuing MPhil/PhD.',
-    minGpa: 3.25,
-    officialUrl: 'https://ugc.gov.bd/',
-    isBangladeshFocused: true,
+    id: 'sch-australia-awards', title: 'Australia Awards Scholarships', provider: 'Australian Government (DFAT)',
+    country: 'AU', degreeLevel: 'Masters', fundingType: 'Fully Funded',
+    subjects: ['All Subjects', 'Public Policy', 'Agriculture', 'Health'], deadline: 'February – April (Country dependent)',
+    eligibilitySummary: 'Citizens of eligible partner countries in the Indo-Pacific region.',
+    minGpa: 3.0, officialUrl: 'https://www.dfat.gov.au/people-to-people/australia-awards/australia-awards-scholarships',
+  },
+  {
+    id: 'sch-eiffel', title: 'Eiffel Excellence Scholarship', provider: 'French Ministry for Europe and Foreign Affairs',
+    country: 'GLOBAL', degreeLevel: 'Masters', fundingType: 'Fully Funded',
+    subjects: ['Engineering', 'Law', 'Economics', 'Political Science'], deadline: 'October – January (Via French institution)',
+    eligibilitySummary: 'International students nominated by a French higher education institution.',
+    minGpa: 3.2, officialUrl: 'https://www.campusfrance.org/en/eiffel-scholarship-program-of-excellence',
+  },
+  {
+    id: 'sch-vanier', title: 'Vanier Canada Graduate Scholarships', provider: 'Government of Canada',
+    country: 'CA', degreeLevel: 'PhD', fundingType: 'Fully Funded',
+    subjects: ['Health', 'Natural Sciences', 'Engineering', 'Social Sciences'], deadline: 'October – November (Via Canadian university)',
+    eligibilitySummary: 'Doctoral students nominated by a Canadian university; CAD 50,000 per year for 3 years.',
+    minGpa: 3.5, officialUrl: 'https://vanier.gc.ca/en/home-accueil.html',
+  },
+  {
+    id: 'sch-turkiye', title: 'Türkiye Scholarships', provider: 'Government of Türkiye',
+    country: 'GLOBAL', degreeLevel: 'Undergraduate', fundingType: 'Fully Funded',
+    subjects: ['All Subjects'], deadline: 'January – February (Annual Cycle)',
+    eligibilitySummary: 'International students for undergraduate, masters and PhD study in Türkiye.',
+    minGpa: 2.8, officialUrl: 'https://www.turkiyeburslari.gov.tr/',
+  },
+  {
+    id: 'sch-gks', title: 'Global Korea Scholarship (GKS)', provider: 'Government of South Korea (NIIED)',
+    country: 'GLOBAL', degreeLevel: 'Masters', fundingType: 'Fully Funded',
+    subjects: ['All Subjects', 'Engineering', 'Korean Studies'], deadline: 'February – April (Track dependent)',
+    eligibilitySummary: 'International students for degree study in South Korea, embassy or university track.',
+    minGpa: 3.2, officialUrl: 'https://www.studyinkorea.go.kr/',
+  },
+  {
+    id: 'sch-hungaricum', title: 'Stipendium Hungaricum', provider: 'Government of Hungary',
+    country: 'GLOBAL', degreeLevel: 'Undergraduate', fundingType: 'Fully Funded',
+    subjects: ['All Subjects', 'Engineering', 'Medicine', 'Agriculture'], deadline: 'November – January (Annual Cycle)',
+    eligibilitySummary: 'Students from eligible partner countries; tuition-free study in Hungary.',
+    minGpa: 3.0, officialUrl: 'https://stipendiumhungaricum.hu/',
+  },
+  {
+    id: 'sch-csc', title: 'Chinese Government Scholarship (CSC)', provider: 'China Scholarship Council',
+    country: 'GLOBAL', degreeLevel: 'Masters', fundingType: 'Fully Funded',
+    subjects: ['All Subjects', 'Engineering', 'Medicine', 'Chinese Language'], deadline: 'December – April (Program dependent)',
+    eligibilitySummary: 'International students for degree study at Chinese universities.',
+    minGpa: 3.0, officialUrl: 'https://www.campuschina.org/',
   },
 ];
 
 // Official portals & verified job boards — never invented listings.
 export const CAREER_OPPORTUNITIES: JobOpportunity[] = [
-  {
-    id: 'job-bd-bpsc',
-    title: 'Bangladesh Civil Service (BCS) & Non-Cadre Circulars',
-    organization: 'Bangladesh Public Service Commission (BPSC)',
-    country: 'BD',
-    type: 'BD Govt Job',
-    category: 'Government / Public Administration',
-    officialUrl: 'https://www.bpsc.gov.bd/',
-  },
-  {
-    id: 'job-bd-teletalk',
-    title: 'All Jobs BD — Government & Autonomous Recruitment Portal',
-    organization: 'Teletalk Bangladesh',
-    country: 'BD',
-    type: 'BD Govt Job',
-    category: 'Public Sector',
-    officialUrl: 'https://alljobs.teletalk.com.bd/',
-  },
   {
     id: 'job-global-un',
     title: 'United Nations Young Professionals & Internship Programme',
@@ -171,6 +180,30 @@ export const CAREER_OPPORTUNITIES: JobOpportunity[] = [
     type: 'Part-Time',
     category: 'Engineering & IT',
     officialUrl: 'https://www.make-it-in-germany.com/en/',
+  },
+  {
+    id: 'job-eu-eures', title: 'EURES — European Job Mobility Portal', organization: 'European Commission',
+    country: 'GLOBAL', type: 'Graduate', category: 'Jobs Across Europe', officialUrl: 'https://eures.europa.eu/',
+  },
+  {
+    id: 'job-ca-jobbank', title: 'Job Bank Canada — Student & Graduate Jobs', organization: 'Government of Canada',
+    country: 'CA', type: 'Part-Time', category: 'Student Jobs', officialUrl: 'https://www.jobbank.gc.ca/',
+  },
+  {
+    id: 'job-us-usajobs', title: 'USAJOBS — Federal Internships & Pathways', organization: 'U.S. Government',
+    country: 'US', type: 'Internship', category: 'Government Internships', officialUrl: 'https://www.usajobs.gov/',
+  },
+  {
+    id: 'job-au-seek', title: 'SEEK — Australia Graduate & Part-Time Jobs', organization: 'SEEK',
+    country: 'AU', type: 'Part-Time', category: 'Graduate Careers', officialUrl: 'https://www.seek.com.au/',
+  },
+  {
+    id: 'job-global-linkedin', title: 'LinkedIn Jobs — Internships & Remote Roles Worldwide', organization: 'LinkedIn',
+    country: 'GLOBAL', type: 'Remote', category: 'All Categories', officialUrl: 'https://www.linkedin.com/jobs/',
+  },
+  {
+    id: 'job-global-wellfound', title: 'Wellfound — Startup Jobs & Internships', organization: 'Wellfound',
+    country: 'GLOBAL', type: 'Remote', category: 'Startups & Tech', officialUrl: 'https://wellfound.com/jobs',
   },
 ];
 
@@ -267,16 +300,6 @@ export const VERIFIED_HOUSING_DIRECTORIES: HousingDirectory[] = [
     estimatedMonthlyRange: 'CAD $800 – $1,500 / month (Estimated)',
     notes: 'Partnered directly with Canadian colleges and universities.',
   },
-  {
-    id: 'house-bd',
-    name: 'University Residential Halls & Campus Housing Info',
-    country: 'BD',
-    city: 'Dhaka, Chattogram, Rajshahi, Sylhet',
-    type: 'University Housing',
-    officialUrl: 'https://ugc.gov.bd/',
-    estimatedMonthlyRange: 'BDT 3,000 – 9,000 / month (Estimated)',
-    notes: 'Verify university hall seat allocation circulars directly on your university website.',
-  },
 ];
 
 export const RENTAL_SAFETY_CHECKLIST = [
@@ -288,15 +311,6 @@ export const RENTAL_SAFETY_CHECKLIST = [
 ];
 
 export const BOOK_RESOURCES: BookResource[] = [
-  {
-    id: 'book-nctb',
-    title: 'NCTB Official Textbooks (Class 1–12, SSC & HSC)',
-    authorOrPublisher: 'National Curriculum and Textbook Board, Bangladesh',
-    category: 'Bangladesh Academic',
-    level: 'School / SSC / HSC',
-    officialUrl: 'https://nctb.gov.bd/',
-    description: 'Official free PDF textbooks for Bangladeshi students in Bangla and English versions.',
-  },
   {
     id: 'book-openstax',
     title: 'OpenStax Peer-Reviewed University Textbooks',

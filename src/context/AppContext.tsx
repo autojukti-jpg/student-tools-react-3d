@@ -112,7 +112,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // English only (owner's order, 1 Jan 2027): no Bangla UI text.
   const [language, setLanguage] = useState<Language>('en');
   const [country, setCountry] = useState<CountryCode>(
-    () => (localStorage.getItem('st_country') as CountryCode) || 'BD'
+    () => (localStorage.getItem('st_country') as CountryCode) || 'GLOBAL'
   );
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);

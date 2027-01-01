@@ -45,7 +45,7 @@ export const translations: Record<
 > = {
   en: {
     brand: 'Student Tools',
-    tagline: 'Global & Bangladesh Student Problem-Solving Platform',
+    tagline: 'Global Student Problem-Solving Platform',
     nav: {
       home: 'Home',
       aiStudy: 'AI Study Tools',
@@ -66,8 +66,8 @@ export const translations: Record<
         'GPA calculators, AI study help, verified scholarships, IELTS practice and a CV builder — everything a student needs, in one fast, friendly place.',
       ctaPrimary: 'Open My Dashboard',
       ctaSecondary: 'Explore Calculators',
-      bdPathTitle: 'Bangladesh Student Hub',
-      bdPathDesc: 'SSC/HSC/Diploma/BSc GPA, BD Govt Jobs, Admission Practice, NCTB & Academic Books, BD Scholarships.',
+      bdPathTitle: 'Global Student Hub',
+      bdPathDesc: 'GPA/CGPA calculators, international scholarships, student jobs, textbooks and study tools.',
       globalPathTitle: 'International Student Hub',
       globalPathDesc: 'US/UK/ECTS GPA, Study Abroad Cost Estimator, Verified Scholarships, IELTS/TOEFL, Housing & Jobs.',
     },

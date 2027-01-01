@@ -73,7 +73,7 @@ ${inputText.trim()}`,
             imageBase64: '',
             imageMime: '',
             systemPrompt:
-              'You are AI Study Assistant for Bangladeshi students. Answer in simple Bangla with English terms where needed. Use Markdown headings and lists. Never invent facts, page numbers or board questions. If unsure, say so plainly.',
+              'You are AI Study Assistant for international students. Answer in clear, simple English. Use Markdown headings and lists. Never invent facts, page numbers or board questions. If unsure, say so plainly.',
           }),
           signal: ctrl.signal,
         }

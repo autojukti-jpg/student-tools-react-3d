@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Calculator, Copy, DollarSign, GraduationCap, Plus, Save, Scale, Trash2, Wrench,
+  Copy, DollarSign, GraduationCap, Plus, Save, Scale, Trash2, Wrench,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { COUNTRIES, STUDY_ABROAD_ESTIMATES } from '../data/platformData';
@@ -8,15 +8,10 @@ import { CountryCode } from '../types';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
 
-/* Full calculator suite: university GPA/CGPA (US, Bangladesh UGC, UK,
-   ECTS, India 10, Canada 4.33), target CGPA planner, final-exam grade
-   needed, Bangladesh SSC/HSC subject-wise GPA with 4th-subject bonus,
-   Diploma (BTEB semester weights) CGPA, BSc year-wise CGPA, admission
-   GPA checker, study-abroad total cost, budget/savings/EMI/discount,
-   scientific calculator, percentage, age, BMI, unit + currency tools.
-   Results save to account GPA history. */
+/* International calculator suite: GPA/CGPA world scales, target
+   planner, study-abroad cost, budget and daily tools. */
 
-type Tab = 'gpa' | 'bd' | 'abroad' | 'daily' | 'tools';
+type Tab = 'gpa' | 'abroad' | 'daily' | 'tools';
 const uid = () => Math.random().toString(36).slice(2, 9);
 const inputCls = 'w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text';
 const labelCls = 'mb-1 block text-[11px] font-semibold uppercase tracking-wide text-horizon-subtext';
@@ -24,10 +19,6 @@ const cardCls = 'rounded-2xl border border-horizon-border bg-horizon-surface p-5
 const fmt = (n: number, d = 2) => (Number.isFinite(n) ? n.toFixed(d) : '—');
 
 const SCALES: Record<string, { label: string; max: number; grades: { label: string; point: number }[] }> = {
-  BD_UGC: { label: 'Bangladesh University (UGC 4.00)', max: 4, grades: [
-    { label: 'A+ (80%+)', point: 4 }, { label: 'A (75-79%)', point: 3.75 }, { label: 'A- (70-74%)', point: 3.5 },
-    { label: 'B+ (65-69%)', point: 3.25 }, { label: 'B (60-64%)', point: 3 }, { label: 'B- (55-59%)', point: 2.75 },
-    { label: 'C+ (50-54%)', point: 2.5 }, { label: 'C (45-49%)', point: 2.25 }, { label: 'D (40-44%)', point: 2 }, { label: 'F (<40%)', point: 0 }] },
   US_4: { label: 'US 4.0', max: 4, grades: [
     { label: 'A', point: 4 }, { label: 'A-', point: 3.7 }, { label: 'B+', point: 3.3 }, { label: 'B', point: 3 },
     { label: 'B-', point: 2.7 }, { label: 'C+', point: 2.3 }, { label: 'C', point: 2 }, { label: 'C-', point: 1.7 },
@@ -47,22 +38,8 @@ const SCALES: Record<string, { label: string; max: number; grades: { label: stri
     { label: 'Lower Second 2:2 (50-59%)', point: 3 }, { label: 'Third (40-49%)', point: 2.5 }, { label: 'Fail (<40%)', point: 0 }] },
 };
 
-/* Bangladesh board grade: marks -> letter + point */
-function bdGrade(marks: number): { letter: string; point: number } {
-  if (marks >= 80) return { letter: 'A+', point: 5 };
-  if (marks >= 70) return { letter: 'A', point: 4 };
-  if (marks >= 60) return { letter: 'A-', point: 3.5 };
-  if (marks >= 50) return { letter: 'B', point: 3 };
-  if (marks >= 40) return { letter: 'C', point: 2 };
-  if (marks >= 33) return { letter: 'D', point: 1 };
-  return { letter: 'F', point: 0 };
-}
-
-const BD_PRESETS: Record<string, string[]> = {
-  Science: ['Bangla', 'English', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'ICT', 'Religion', 'Bangladesh & Global Studies'],
-  Humanities: ['Bangla', 'English', 'ICT', 'History', 'Geography', 'Civics', 'Economics', 'Religion', 'Bangladesh & Global Studies'],
-  Business: ['Bangla', 'English', 'ICT', 'Accounting', 'Finance & Banking', 'Business Entrepreneurship', 'Mathematics', 'Religion', 'Bangladesh & Global Studies'],
-};
+const letterGrade = (pct: number) =>
+  pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 60 ? 'C' : pct >= 50 ? 'D' : 'F';
 
 const ResultCard = ({ title, value, sub }: { title: string; value: string; sub?: string }) => (
   <div className="ai-gradient-bg rounded-2xl p-5 text-white shadow-lg shadow-violet-500/30">
@@ -84,7 +61,7 @@ export const CalculatorsPage: React.FC = () => {
   };
 
   /* ---- university GPA ---- */
-  const [scaleKey, setScaleKey] = useState('BD_UGC');
+  const [scaleKey, setScaleKey] = useState('US_4');
   const scale = SCALES[scaleKey];
   const [courses, setCourses] = useState([
     { id: uid(), name: '', credits: 3, gradePoint: 4 },
@@ -121,37 +98,6 @@ export const CalculatorsPage: React.FC = () => {
     return (finalTarget - (finalCurrent * finalWeightDone) / 100) / (rest / 100);
   }, [finalCurrent, finalWeightDone, finalTarget]);
 
-  /* ---- Bangladesh ---- */
-  const [bdMode, setBdMode] = useState<'board' | 'diploma' | 'bsc' | 'admission'>('board');
-  const [preset, setPreset] = useState('Science');
-  const [subjects, setSubjects] = useState(BD_PRESETS.Science.map((name) => ({ id: uid(), name, marks: 80 })));
-  const [fourthMarks, setFourthMarks] = useState(80);
-  const board = useMemo(() => {
-    const points = subjects.map((s) => bdGrade(+s.marks || 0).point);
-    const failed = points.some((p) => p === 0);
-    const bonus = Math.max(0, bdGrade(+fourthMarks || 0).point - 2);
-    const gpa = failed || !subjects.length ? 0 : Math.min(5, (points.reduce((a, b) => a + b, 0) + bonus) / subjects.length);
-    return { gpa, failed, bonus, golden: !failed && points.every((p) => p === 5) };
-  }, [subjects, fourthMarks]);
-
-  const DIPLOMA_WEIGHTS = [5, 5, 5, 10, 15, 20, 25, 15];
-  const [diplomaGpas, setDiplomaGpas] = useState<number[]>(Array(8).fill(0));
-  const diploma = useMemo(() => {
-    let wsum = 0, total = 0;
-    diplomaGpas.forEach((g, i) => { if (g > 0) { wsum += g * DIPLOMA_WEIGHTS[i]; total += DIPLOMA_WEIGHTS[i]; } });
-    return { cgpa: total ? wsum / total : 0, weightDone: total };
-  }, [diplomaGpas]);
-
-  const [bscYears, setBscYears] = useState([{ gpa: 0, credits: 30 }, { gpa: 0, credits: 30 }, { gpa: 0, credits: 30 }, { gpa: 0, credits: 30 }]);
-  const bscCgpa = useMemo(() => {
-    const c = bscYears.reduce((s, y) => s + (y.gpa > 0 ? +y.credits || 0 : 0), 0);
-    const w = bscYears.reduce((s, y) => s + (y.gpa > 0 ? y.gpa * (+y.credits || 0) : 0), 0);
-    return c ? w / c : 0;
-  }, [bscYears]);
-
-  const [sscGpa, setSscGpa] = useState(5);
-  const [hscGpa, setHscGpa] = useState(5);
-
   /* ---- abroad ---- */
   const [abroadCountry, setAbroadCountry] = useState<Exclude<CountryCode, 'BD' | 'GLOBAL'>>('DE');
   const estimate = STUDY_ABROAD_ESTIMATES[abroadCountry];
@@ -163,7 +109,7 @@ export const CalculatorsPage: React.FC = () => {
   const [years, setYears] = useState(2);
   const [scholarshipYear, setScholarshipYear] = useState(0);
   const [partTimeMonthly, setPartTimeMonthly] = useState(0);
-  const [displayCurrency, setDisplayCurrency] = useState('BDT');
+  const [displayCurrency, setDisplayCurrency] = useState('USD');
   const rate = COUNTRIES.find((c) => c.currency === displayCurrency)?.rateFromUSD || 1;
   const monthlyLiving = rent + food + transport + otherMonthly;
   const annualNet = Math.max(0, tuition - scholarshipYear) + (monthlyLiving - partTimeMonthly) * 12;
@@ -243,7 +189,7 @@ export const CalculatorsPage: React.FC = () => {
   };
   const [curAmount, setCurAmount] = useState(100);
   const [curFrom, setCurFrom] = useState('USD');
-  const [curTo, setCurTo] = useState('BDT');
+  const [curTo, setCurTo] = useState('USD');
   const curRate = (code: string) => COUNTRIES.find((c) => c.currency === code)?.rateFromUSD || 1;
 
   const tabBtn = (id: Tab, label: string, Icon: React.ElementType) => (
@@ -262,21 +208,20 @@ export const CalculatorsPage: React.FC = () => {
 
   return (
     <PageTransition>
-      <SEO title="CGPA Calculator Bangladesh — GPA, SSC/HSC, Diploma, BSc"
-        description="Free CGPA/GPA calculators: Bangladesh SSC/HSC GPA with 4th subject, Diploma BTEB CGPA, BSc CGPA, university GPA (UGC/US/UK/ECTS), target planner, study abroad cost, budget and daily tools."
+      <SEO title="GPA & CGPA Calculator — US, UK, ECTS, Canada, India"
+        description="Free GPA/CGPA calculators for international students: US, UK, ECTS, Canada and India scales, target CGPA planner, study abroad cost, budget planner and daily tools."
         path="/calculators" />
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <h1 className="font-display text-3xl font-extrabold text-horizon-text">
           Calculators <span className="ai-gradient-text">& Daily Tools</span>
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-horizon-subtext">
-          University CGPA, Bangladesh SSC/HSC/Diploma/BSc GPA, study abroad cost, budget planner and everyday tools — results save to your account.
+          University GPA/CGPA on world grading scales, study abroad cost, budget planner and everyday tools — results save to your account.
         </p>
         {copied && <p className="mt-2 text-xs font-semibold text-emerald-600">Copied: {copied}</p>}
 
         <div className="mt-5 flex flex-wrap gap-2">
           {tabBtn('gpa', 'University GPA / CGPA', GraduationCap)}
-          {tabBtn('bd', 'Bangladesh SSC/HSC/Diploma/BSc', Calculator)}
           {tabBtn('abroad', 'Study Abroad Cost', DollarSign)}
           {tabBtn('daily', 'Budget & Money', Scale)}
           {tabBtn('tools', 'Daily Tools', Wrench)}
@@ -369,131 +314,6 @@ export const CalculatorsPage: React.FC = () => {
           </div>
         )}
 
-        {tab === 'bd' && (
-          <div className="mt-6">
-            <div className="flex flex-wrap gap-2">
-              {([['board', 'SSC / HSC GPA'], ['diploma', 'Diploma (BTEB) CGPA'], ['bsc', 'BSc CGPA'], ['admission', 'Admission GPA Check']] as const).map(([id, label]) => (
-                <button key={id} type="button" onClick={() => setBdMode(id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold ${bdMode === id ? 'ai-gradient-bg text-white shadow-md shadow-violet-500/30' : 'bg-horizon-muted text-horizon-text'}`}>{label}</button>
-              ))}
-            </div>
-
-            {bdMode === 'board' && (
-              <div className="mt-5 grid items-start gap-6 lg:grid-cols-3">
-                <div className={`${cardCls} lg:col-span-2`}>
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h2 className="font-display text-lg font-bold text-horizon-text">SSC / HSC Subject-wise GPA</h2>
-                    <select className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs font-medium text-horizon-text" value={preset}
-                      onChange={(e) => { setPreset(e.target.value); setSubjects(BD_PRESETS[e.target.value].map((name) => ({ id: uid(), name, marks: 80 }))); }}>
-                      {Object.keys(BD_PRESETS).map((p) => <option key={p}>{p}</option>)}
-                    </select>
-                  </div>
-                  <p className="mt-1 text-xs text-horizon-subtext">Enter marks (0-100) for each main subject. Grade: 80+ A+ (5.00), 70+ A (4.00), 60+ A- (3.50), 50+ B (3.00), 40+ C (2.00), 33+ D (1.00).</p>
-                  <div className="mt-4 space-y-2">
-                    {subjects.map((s) => {
-                      const g = bdGrade(+s.marks || 0);
-                      return (
-                        <div key={s.id} className="grid grid-cols-12 items-center gap-2">
-                          <input className={`${inputCls} col-span-6`} value={s.name} onChange={(e) => setSubjects(subjects.map((x) => x.id === s.id ? { ...x, name: e.target.value } : x))} />
-                          <input className={`${inputCls} col-span-3`} type="number" min={0} max={100} value={s.marks} aria-label={`${s.name} marks`}
-                            onChange={(e) => setSubjects(subjects.map((x) => x.id === s.id ? { ...x, marks: Math.max(0, Math.min(100, +e.target.value)) } : x))} />
-                          <span className={`col-span-2 text-center text-xs font-extrabold ${g.point === 0 ? 'text-red-500' : 'text-emerald-600'}`}>{g.letter} • {fmt(g.point)}</span>
-                          <button type="button" aria-label="Remove subject" onClick={() => setSubjects(subjects.filter((x) => x.id !== s.id))} className="col-span-1 text-red-500"><Trash2 className="h-4 w-4" /></button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <button type="button" onClick={() => setSubjects([...subjects, { id: uid(), name: 'New Subject', marks: 80 }])}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-dashed border-horizon-primary/50 px-3 py-2 text-xs font-semibold text-horizon-primary">
-                    <Plus className="h-3.5 w-3.5" /> Add Subject
-                  </button>
-                  <div className="mt-5 max-w-xs border-t border-horizon-border pt-4">
-                    <span className={labelCls}>4th Subject Marks (bonus above D)</span>
-                    <input className={inputCls} type="number" min={0} max={100} value={fourthMarks} onChange={(e) => setFourthMarks(Math.max(0, Math.min(100, +e.target.value)))} />
-                    <p className="mt-1 text-[11px] text-horizon-subtext">Bonus added: +{fmt(board.bonus)} grade points, divided by {subjects.length} main subjects.</p>
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <ResultCard title={board.failed ? 'Result: Failed a subject' : board.golden ? 'Golden GPA 5.00 🏆' : 'Your GPA'}
-                    value={board.failed ? 'F' : fmt(board.gpa)} sub={board.failed ? 'A main subject below 33 means fail, regardless of others.' : `Out of 5.00 • ${preset} group`} />
-                  <div className="flex flex-wrap gap-2">
-                    {saveBtn(`SSC/HSC GPA (${preset})`, 'BD_BOARD', board.gpa, subjects.length)}
-                    <button type="button" onClick={() => copyResult(`My SSC/HSC GPA is ${fmt(board.gpa)} out of 5.00`)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-horizon-border bg-horizon-surface px-4 py-2 text-xs font-semibold text-horizon-text">
-                      <Copy className="h-3.5 w-3.5" /> Copy Result
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {bdMode === 'diploma' && (
-              <div className="mt-5 grid items-start gap-6 lg:grid-cols-3">
-                <div className={`${cardCls} lg:col-span-2`}>
-                  <h2 className="font-display text-lg font-bold text-horizon-text">Diploma in Engineering CGPA (BTEB)</h2>
-                  <p className="mt-1 text-xs text-horizon-subtext">Enter each semester GPA. BTEB weights: 1st-3rd 5% each, 4th 10%, 5th 15%, 6th 20%, 7th 25%, 8th 15%. Leave unfinished semesters at 0.</p>
-                  <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {diplomaGpas.map((g, i) => (
-                      <div key={i}>
-                        <span className={labelCls}>Semester {i + 1} ({DIPLOMA_WEIGHTS[i]}%)</span>
-                        <input className={inputCls} type="number" step={0.01} min={0} max={4} value={g || ''}
-                          placeholder="0.00" onChange={(e) => setDiplomaGpas(diplomaGpas.map((x, j) => j === i ? Math.max(0, Math.min(4, +e.target.value)) : x))} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <ResultCard title="Diploma CGPA" value={fmt(diploma.cgpa)} sub={diploma.weightDone < 100 ? `Based on ${diploma.weightDone}% weight completed so far` : 'All 8 semesters complete'} />
-                  {saveBtn('Diploma CGPA (BTEB)', 'BD_DIPLOMA', diploma.cgpa, 8)}
-                </div>
-              </div>
-            )}
-
-            {bdMode === 'bsc' && (
-              <div className="mt-5 grid items-start gap-6 lg:grid-cols-3">
-                <div className={`${cardCls} lg:col-span-2`}>
-                  <h2 className="font-display text-lg font-bold text-horizon-text">BSc / Honours CGPA (Year-wise)</h2>
-                  <p className="mt-1 text-xs text-horizon-subtext">Enter each year's GPA and total credits. CGPA is credit-weighted.</p>
-                  <div className="mt-4 space-y-2">
-                    {bscYears.map((y, i) => (
-                      <div key={i} className="grid grid-cols-3 items-center gap-2">
-                        <span className="text-xs font-semibold text-horizon-text">Year {i + 1}</span>
-                        <input className={inputCls} type="number" step={0.01} min={0} max={4} value={y.gpa || ''} placeholder="GPA"
-                          onChange={(e) => setBscYears(bscYears.map((x, j) => j === i ? { ...x, gpa: +e.target.value } : x))} />
-                        <input className={inputCls} type="number" min={0} value={y.credits} placeholder="Credits"
-                          onChange={(e) => setBscYears(bscYears.map((x, j) => j === i ? { ...x, credits: +e.target.value } : x))} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <div className="space-y-4">
-                  <ResultCard title="BSc CGPA" value={fmt(bscCgpa)} sub="Credit-weighted, out of 4.00" />
-                  {saveBtn('BSc CGPA', 'BD_BSC', bscCgpa, 4)}
-                </div>
-              </div>
-            )}
-
-            {bdMode === 'admission' && (
-              <div className="mt-5 grid items-start gap-6 lg:grid-cols-3">
-                <div className={`${cardCls} lg:col-span-2`}>
-                  <h2 className="font-display text-lg font-bold text-horizon-text">University Admission GPA Check</h2>
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    <div><span className={labelCls}>SSC GPA (out of 5)</span><input className={inputCls} type="number" step={0.01} min={0} max={5} value={sscGpa} onChange={(e) => setSscGpa(+e.target.value)} /></div>
-                    <div><span className={labelCls}>HSC GPA (out of 5)</span><input className={inputCls} type="number" step={0.01} min={0} max={5} value={hscGpa} onChange={(e) => setHscGpa(+e.target.value)} /></div>
-                  </div>
-                  <ul className="mt-4 space-y-1.5 text-xs text-horizon-subtext">
-                    <li>{sscGpa + hscGpa >= 9 ? '✅' : '❌'} Total 9.00+ — strong for most public universities</li>
-                    <li>{sscGpa + hscGpa >= 8 ? '✅' : '❌'} Total 8.00+ — eligible for many public university units</li>
-                    <li>{sscGpa >= 3.5 && hscGpa >= 3.5 ? '✅' : '❌'} Each at least 3.50 — common minimum requirement</li>
-                    <li>⚠️ Always confirm the exact requirement in the official admission circular — it changes every year.</li>
-                  </ul>
-                </div>
-                <ResultCard title="SSC + HSC Total" value={fmt(sscGpa + hscGpa)} sub="Out of 10.00" />
-              </div>
-            )}
-          </div>
-        )}
-
         {tab === 'abroad' && (
           <div className="mt-6 grid items-start gap-6 lg:grid-cols-3">
             <div className={`${cardCls} lg:col-span-2`}>
@@ -556,7 +376,7 @@ export const CalculatorsPage: React.FC = () => {
           <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
             <div className={cardCls}>
               <h2 className="font-display text-lg font-bold text-horizon-text">Monthly Budget Planner</h2>
-              <div className="mt-3"><span className={labelCls}>Monthly Income / Allowance (BDT)</span>
+              <div className="mt-3"><span className={labelCls}>Monthly Income / Allowance (USD)</span>
                 <input className={inputCls} type="number" min={0} value={income} onChange={(e) => setIncome(+e.target.value)} /></div>
               <div className="mt-3 space-y-2">
                 {expenses.map((e) => (
@@ -572,9 +392,9 @@ export const CalculatorsPage: React.FC = () => {
                 <Plus className="h-3.5 w-3.5" /> Add Expense
               </button>
               <div className="mt-4 space-y-1 border-t border-horizon-border pt-3 text-sm">
-                <p className="flex justify-between"><span className="text-horizon-subtext">Total expense</span><strong className="text-horizon-text">BDT {totalExp.toLocaleString()}</strong></p>
+                <p className="flex justify-between"><span className="text-horizon-subtext">Total expense</span><strong className="text-horizon-text">USD {totalExp.toLocaleString()}</strong></p>
                 <p className="flex justify-between"><span className="text-horizon-subtext">Left / Savings</span>
-                  <strong className={income - totalExp >= 0 ? 'text-emerald-600' : 'text-red-500'}>BDT {(income - totalExp).toLocaleString()} ({income ? fmt((income - totalExp) / income * 100, 0) : 0}%)</strong></p>
+                  <strong className={income - totalExp >= 0 ? 'text-emerald-600' : 'text-red-500'}>USD {(income - totalExp).toLocaleString()} ({income ? fmt((income - totalExp) / income * 100, 0) : 0}%)</strong></p>
                 <div className="h-2.5 overflow-hidden rounded-full bg-horizon-muted">
                   <div className="ai-gradient-bg h-full rounded-full transition-all duration-500" style={{ width: `${income ? Math.min(100, totalExp / income * 100) : 0}%` }} />
                 </div>
@@ -584,29 +404,29 @@ export const CalculatorsPage: React.FC = () => {
               <div className={cardCls}>
                 <h2 className="font-display text-lg font-bold text-horizon-text">🎯 Savings Goal</h2>
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div><span className={labelCls}>Goal Amount (BDT)</span><input className={inputCls} type="number" min={0} value={goalAmount} onChange={(e) => setGoalAmount(+e.target.value)} /></div>
-                  <div><span className={labelCls}>Save Per Month (BDT)</span><input className={inputCls} type="number" min={0} value={goalMonthly} onChange={(e) => setGoalMonthly(+e.target.value)} /></div>
+                  <div><span className={labelCls}>Goal Amount (USD)</span><input className={inputCls} type="number" min={0} value={goalAmount} onChange={(e) => setGoalAmount(+e.target.value)} /></div>
+                  <div><span className={labelCls}>Save Per Month (USD)</span><input className={inputCls} type="number" min={0} value={goalMonthly} onChange={(e) => setGoalMonthly(+e.target.value)} /></div>
                 </div>
                 <p className="mt-2 text-xs text-horizon-subtext">{goalMonthly > 0
-                  ? <>You will reach BDT {goalAmount.toLocaleString()} in <strong className="text-horizon-text">{Math.ceil(goalAmount / goalMonthly)} months</strong>.</>
+                  ? <>You will reach USD {goalAmount.toLocaleString()} in <strong className="text-horizon-text">{Math.ceil(goalAmount / goalMonthly)} months</strong>.</>
                   : 'Enter a monthly saving amount.'}</p>
               </div>
               <div className={cardCls}>
                 <h2 className="font-display text-lg font-bold text-horizon-text">💳 EMI / Loan Calculator</h2>
                 <div className="mt-3 grid grid-cols-3 gap-3">
-                  <div><span className={labelCls}>Amount (BDT)</span><input className={inputCls} type="number" min={0} value={emiPrincipal} onChange={(e) => setEmiPrincipal(+e.target.value)} /></div>
+                  <div><span className={labelCls}>Amount (USD)</span><input className={inputCls} type="number" min={0} value={emiPrincipal} onChange={(e) => setEmiPrincipal(+e.target.value)} /></div>
                   <div><span className={labelCls}>Interest % / Year</span><input className={inputCls} type="number" min={0} value={emiRate} onChange={(e) => setEmiRate(+e.target.value)} /></div>
                   <div><span className={labelCls}>Months</span><input className={inputCls} type="number" min={1} value={emiMonths} onChange={(e) => setEmiMonths(+e.target.value)} /></div>
                 </div>
-                <p className="mt-2 text-xs text-horizon-subtext">Monthly EMI <strong className="text-horizon-text">BDT {Math.round(emi).toLocaleString()}</strong> • Total payment BDT {Math.round(emi * emiMonths).toLocaleString()} • Interest BDT {Math.round(emi * emiMonths - emiPrincipal).toLocaleString()}</p>
+                <p className="mt-2 text-xs text-horizon-subtext">Monthly EMI <strong className="text-horizon-text">USD {Math.round(emi).toLocaleString()}</strong> • Total payment USD {Math.round(emi * emiMonths).toLocaleString()} • Interest USD {Math.round(emi * emiMonths - emiPrincipal).toLocaleString()}</p>
               </div>
               <div className={cardCls}>
                 <h2 className="font-display text-lg font-bold text-horizon-text">🏷️ Discount Calculator</h2>
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <div><span className={labelCls}>Price (BDT)</span><input className={inputCls} type="number" min={0} value={discPrice} onChange={(e) => setDiscPrice(+e.target.value)} /></div>
+                  <div><span className={labelCls}>Price (USD)</span><input className={inputCls} type="number" min={0} value={discPrice} onChange={(e) => setDiscPrice(+e.target.value)} /></div>
                   <div><span className={labelCls}>Discount %</span><input className={inputCls} type="number" min={0} max={100} value={discPct} onChange={(e) => setDiscPct(+e.target.value)} /></div>
                 </div>
-                <p className="mt-2 text-xs text-horizon-subtext">You pay <strong className="text-horizon-text">BDT {Math.round(discPrice * (1 - discPct / 100)).toLocaleString()}</strong> — you save BDT {Math.round(discPrice * discPct / 100).toLocaleString()}.</p>
+                <p className="mt-2 text-xs text-horizon-subtext">You pay <strong className="text-horizon-text">USD {Math.round(discPrice * (1 - discPct / 100)).toLocaleString()}</strong> — you save USD {Math.round(discPrice * discPct / 100).toLocaleString()}.</p>
               </div>
             </div>
           </div>
@@ -648,7 +468,7 @@ export const CalculatorsPage: React.FC = () => {
                 </div>
                 <p className="mt-2 text-xs text-horizon-subtext">
                   Percentage <strong className="text-horizon-text">{pctWhole ? fmt(pctPart / pctWhole * 100, 1) : '—'}%</strong>
-                  {' '}• Board grade <strong className="text-horizon-text">{bdGrade(pctWhole ? pctPart / pctWhole * 100 : 0).letter} ({fmt(bdGrade(pctWhole ? pctPart / pctWhole * 100 : 0).point)})</strong>
+                  {' '}• Letter grade <strong className="text-horizon-text">{letterGrade(pctWhole ? pctPart / pctWhole * 100 : 0)}</strong>
                 </p>
               </div>
               <div className="grid gap-6 sm:grid-cols-2">

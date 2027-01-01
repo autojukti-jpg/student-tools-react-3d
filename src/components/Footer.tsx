@@ -14,7 +14,7 @@ export const Footer: React.FC = () => {
             <span className="font-display text-base font-bold text-horizon-text">Student Tools</span>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-horizon-subtext">
-            Global & Bangladesh student problem-solving platform at{' '}
+            Global student problem-solving platform at{' '}
             <span className="font-medium text-horizon-text">Student Tools</span> by AutoJukti. Built for
             clarity, verified resources, and academic growth.
           </p>
@@ -22,13 +22,13 @@ export const Footer: React.FC = () => {
 
         <div>
           <h4 className="font-display text-xs font-semibold uppercase tracking-wider text-horizon-text">
-            Bangladesh Hub
+            Student Hub
           </h4>
           <ul className="mt-3 space-y-2 text-xs text-horizon-subtext">
-            <li><Link to="/calculators" className="hover:text-horizon-primary">SSC & HSC GPA Calculator</Link></li>
-            <li><Link to="/calculators" className="hover:text-horizon-primary">Diploma & BSc CGPA</Link></li>
-            <li><Link to="/career" className="hover:text-horizon-primary">BD Govt Job Circulars</Link></li>
-            <li><Link to="/books" className="hover:text-horizon-primary">NCTB & Admission Prep</Link></li>
+            <li><Link to="/calculators" className="hover:text-horizon-primary">GPA & CGPA Calculator</Link></li>
+            <li><Link to="/calculators" className="hover:text-horizon-primary">Study Abroad Cost</Link></li>
+            <li><Link to="/career" className="hover:text-horizon-primary">Jobs & Internships</Link></li>
+            <li><Link to="/books" className="hover:text-horizon-primary">Textbooks & Research</Link></li>
           </ul>
         </div>
 

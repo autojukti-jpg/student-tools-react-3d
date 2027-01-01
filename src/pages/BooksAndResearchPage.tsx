@@ -49,7 +49,7 @@ export const BooksAndResearchPage: React.FC = () => {
     <PageTransition>
       <SEO
         title="Books, Admission Prep & Research Citations"
-        description="Access official NCTB Bangladesh books, OpenStax & MIT textbooks, Admission Test resources, and APA/MLA/Harvard Citation Assistant."
+        description="Access OpenStax & MIT textbooks, IELTS/TOEFL resources, and APA/MLA/Harvard Citation Assistant."
         path="/books"
       />
 
@@ -57,7 +57,7 @@ export const BooksAndResearchPage: React.FC = () => {
         <PageHeader
           badge="Open Academic Library"
           title="Books, Admission Prep & Research Assistant"
-          description="Official textbooks (NCTB, OpenStax, MIT OCW), Bangladesh admission resources, and academic citation tools."
+          description="Official textbooks (OpenStax, MIT OCW), IELTS/TOEFL resources, and academic citation tools."
         />
 
         <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">

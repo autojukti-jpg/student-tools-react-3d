@@ -10,7 +10,7 @@ import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
 
 /* World-class CV builder (analysis of Canva / Resume.io / Novoresume /
-   Europass / Zety feature sets, adapted for Bangladesh + international):
+   Europass / Zety feature sets, for international applications):
    6 templates, accent colors, fonts, photo, dynamic sections with
    add/remove/reorder, skills with levels, languages, projects,
    certifications, awards, volunteer, references, personal details
@@ -22,7 +22,7 @@ import { PageTransition } from '../components/MotionPrimitives';
 type Entry = { id: string; title: string; org: string; period: string; location: string; desc: string };
 type Skill = { name: string; level: number };
 type Lang = { name: string; level: string };
-type TemplateId = 'ats' | 'modern' | 'sidebar' | 'europass' | 'bangladesh' | 'minimal';
+type TemplateId = 'ats' | 'modern' | 'sidebar' | 'europass' | 'minimal';
 
 interface CVState {
   fullName: string; headline: string; email: string; phone: string;
@@ -42,11 +42,11 @@ const emptyEntry = (): Entry => ({ id: uid(), title: '', org: '', period: '', lo
 const EMPTY: CVState = {
   fullName: '', headline: '', email: '', phone: '', location: '',
   linkedin: '', github: '', portfolio: '', summary: '', photo: '',
-  fatherName: '', motherName: '', dob: '', nationality: 'Bangladeshi',
+  fatherName: '', motherName: '', dob: '', nationality: '',
   permanentAddress: '', maritalStatus: '',
   experience: [emptyEntry()], education: [emptyEntry()], projects: [],
   certifications: [], awards: [], volunteer: [],
-  skills: [], languages: [{ name: 'Bangla', level: 'Native' }, { name: 'English', level: 'Professional' }],
+  skills: [], languages: [{ name: 'English', level: 'Professional' }],
   interests: '', references: '', targetRole: '', company: '',
 };
 
@@ -55,7 +55,6 @@ const TEMPLATES: { id: TemplateId; name: string; note: string }[] = [
   { id: 'modern', name: 'Modern Gradient', note: 'AI gradient header' },
   { id: 'sidebar', name: 'Creative Sidebar', note: 'Color column layout' },
   { id: 'europass', name: 'Europass Blue', note: 'EU / scholarship style' },
-  { id: 'bangladesh', name: 'Bangladesh Formal', note: 'Photo + personal details' },
   { id: 'minimal', name: 'Minimal Clean', note: 'Academic & research' },
 ];
 
@@ -65,7 +64,7 @@ const SKILL_SUGGESTIONS = [
   'JavaScript', 'React', 'HTML/CSS', 'SQL', 'Data Analysis', 'Communication',
   'Teamwork', 'Leadership', 'Problem Solving', 'Time Management', 'Canva',
   'Photoshop', 'Video Editing', 'Digital Marketing', 'SEO', 'Content Writing',
-  'Customer Support', 'Research', 'Presentation', 'Typing (Bangla & English)',
+  'Customer Support', 'Research', 'Presentation', 'Typing',
 ];
 const ACTION_VERBS = ['Led', 'Built', 'Improved', 'Increased', 'Reduced', 'Managed', 'Designed', 'Developed', 'Organized', 'Delivered', 'Achieved', 'Automated'];
 const LANG_LEVELS = ['Native', 'Fluent', 'Professional', 'Intermediate', 'Basic'];
@@ -231,7 +230,7 @@ export const CVBuilderPage: React.FC = () => {
     const skills = cv.skills.slice(0, 3).map((s) => s.name).join(', ');
     const edu = cv.education.find((e) => e.title)?.title;
     set('summary',
-      `${role} based in ${cv.location || 'Bangladesh'}${edu ? ` with a background in ${edu}` : ''}. ` +
+      `${role} based in ${cv.location || 'your city'}${edu ? ` with a background in ${edu}` : ''}. ` +
       `${skills ? `Skilled in ${skills}. ` : ''}` +
       `Known for learning fast, working well in a team, and delivering quality work on time. ` +
       `Looking for an opportunity to grow professionally and contribute real value.`);
@@ -410,7 +409,7 @@ export const CVBuilderPage: React.FC = () => {
           {mainSections}
           <SkillsBlock />
           <LanguagesBlock />
-          {template === 'bangladesh' && personalDetails.length > 0 && (
+          {personalDetails.length > 0 && (
             <div className="mt-4">
               <h3 className="text-[11px] font-extrabold uppercase tracking-[0.14em]" style={{ color: accent }}>Personal Details</h3>
               <div className="mt-1 h-px w-full" style={{ background: `${accent}55` }} />
@@ -433,7 +432,7 @@ export const CVBuilderPage: React.FC = () => {
               <p className="mt-1 whitespace-pre-wrap text-slate-700">{cv.references}</p>
             </div>
           )}
-          {(template === 'bangladesh' || template === 'europass') && cv.fullName && (
+          {cv.fullName && personalDetails.length > 0 && (
             <p className="mt-8 text-slate-600">I hereby declare that the information above is true and correct.<br /><br />Signature: <span className="font-semibold text-slate-900">{cv.fullName}</span></p>
           )}
         </div>
@@ -456,7 +455,7 @@ export const CVBuilderPage: React.FC = () => {
   return (
     <PageTransition>
       <SEO
-        title="CV & Resume Builder — ATS, Europass, Bangladesh"
+        title="CV & Resume Builder — ATS, Europass, International"
         description="Build a world-class CV free: 6 templates, live A4 preview, ATS score, job keyword match, cover letter, PDF/Word/TXT export and account save."
         path="/cv-builder"
       />
@@ -523,15 +522,15 @@ export const CVBuilderPage: React.FC = () => {
                           <input type="file" accept="image/*" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
                         </label>
                         {cv.photo && <button type="button" onClick={() => set('photo', '')} className="ml-2 text-xs font-semibold text-red-500">Remove</button>}
-                        <p className="text-[11px] text-horizon-subtext">Photo shows in Modern, Sidebar, Europass & Bangladesh templates.</p>
+                        <p className="text-[11px] text-horizon-subtext">Photo shows in Modern, Sidebar and Europass templates.</p>
                       </div>
                     </div>
                     <Field label="Full Name"><input className={inputCls} value={cv.fullName} onChange={(e) => set('fullName', e.target.value)} placeholder="e.g. Md Shahriar Hossain Emon" /></Field>
                     <Field label="Professional Headline"><input className={inputCls} value={cv.headline} onChange={(e) => set('headline', e.target.value)} placeholder="e.g. CSE Graduate | Web Developer" /></Field>
                     <div className="grid grid-cols-2 gap-2">
                       <Field label="Email"><input className={inputCls} value={cv.email} onChange={(e) => set('email', e.target.value)} placeholder="you@email.com" /></Field>
-                      <Field label="Phone"><input className={inputCls} value={cv.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+880 1XXX-XXXXXX" /></Field>
-                      <Field label="Location"><input className={inputCls} value={cv.location} onChange={(e) => set('location', e.target.value)} placeholder="Gazipur, Bangladesh" /></Field>
+                      <Field label="Phone"><input className={inputCls} value={cv.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+1 555 000 1234" /></Field>
+                      <Field label="Location"><input className={inputCls} value={cv.location} onChange={(e) => set('location', e.target.value)} placeholder="City, Country" /></Field>
                       <Field label="LinkedIn"><input className={inputCls} value={cv.linkedin} onChange={(e) => set('linkedin', e.target.value)} placeholder="linkedin.com/in/you" /></Field>
                       <Field label="GitHub"><input className={inputCls} value={cv.github} onChange={(e) => set('github', e.target.value)} placeholder="github.com/you" /></Field>
                       <Field label="Portfolio / Website"><input className={inputCls} value={cv.portfolio} onChange={(e) => set('portfolio', e.target.value)} placeholder="your-site.com" /></Field>
@@ -601,7 +600,7 @@ export const CVBuilderPage: React.FC = () => {
                 </details>
 
                 <details className="rounded-2xl border border-horizon-border bg-horizon-surface p-4 shadow-card">
-                  <summary className="cursor-pointer font-display text-sm font-bold text-horizon-text">Personal Details (Bangladesh / Europass)</summary>
+                  <summary className="cursor-pointer font-display text-sm font-bold text-horizon-text">Personal Details (Europass)</summary>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     <Field label="Father's Name"><input className={inputCls} value={cv.fatherName} onChange={(e) => set('fatherName', e.target.value)} /></Field>
                     <Field label="Mother's Name"><input className={inputCls} value={cv.motherName} onChange={(e) => set('motherName', e.target.value)} /></Field>
@@ -610,7 +609,7 @@ export const CVBuilderPage: React.FC = () => {
                     <Field label="Permanent Address"><input className={inputCls} value={cv.permanentAddress} onChange={(e) => set('permanentAddress', e.target.value)} /></Field>
                     <Field label="Marital Status"><input className={inputCls} value={cv.maritalStatus} onChange={(e) => set('maritalStatus', e.target.value)} placeholder="Single / Married" /></Field>
                   </div>
-                  <p className="mt-2 text-[11px] text-horizon-subtext">Only filled fields appear, and only in the Bangladesh Formal template. Leave blank for international applications.</p>
+                  <p className="mt-2 text-[11px] text-horizon-subtext">Only filled fields appear, and only in the Europass template. Leave blank if not required.</p>
                 </details>
               </>
             )}
