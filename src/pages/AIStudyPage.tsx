@@ -102,15 +102,13 @@ export const AIStudyPage: React.FC = () => {
     try {
       const ctrl = new AbortController();
       const timer = window.setTimeout(() => ctrl.abort(), 150000);
-      const res = await fetch('https://n8n-f2ty.srv1670697.hstgr.cloud/webhook/ai-study-assistant', {
+      const res = await fetch('https://n8n-f2ty.srv1670697.hstgr.cloud/webhook/ai-study-international', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          level: 'BSc',
           question: `${INSTRUCTIONS[mode]}\nStudent level: ${level}. Subject: ${subject}.\n\n${inputText.trim() || 'Please read the attached image and help with it.'}`,
-          subject, chapter: '', wantInfographic: false,
+          subject,
           hasImage: !!image, imageBase64: image?.base64 || '', imageMime: image?.mime || '',
-          systemPrompt: 'You are AI Study Assistant for international students. Answer only in clear, simple English. Use Markdown headings and lists. Never invent facts, page numbers or exam questions from a board. If unsure, say so plainly.',
         }),
         signal: ctrl.signal,
       });
@@ -151,7 +149,7 @@ export const AIStudyPage: React.FC = () => {
             </h1>
             <p className="mt-1 text-sm text-horizon-subtext">
               {authLoading ? 'Loading…' : isPremium
-                ? '✅ Premium active — ask anything, in English.'
+                ? '✅ Premium active — ask in your own language; the answer comes back in the same language.'
                 : 'A Premium feature for international students.'}
             </p>
           </div>
