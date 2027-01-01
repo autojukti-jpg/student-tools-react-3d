@@ -46,6 +46,7 @@ const idOf = (j: Listing) => j.bookmark?.id || titleOf(j);
 const isExpired = (j: Listing) => !!j.deadline && new Date(j.deadline).getTime() < Date.now();
 const safeUrl = (u?: string | null) => (u && /^https?:\/\//i.test(u.trim()) ? u.trim() : '');
 const applyUrl = (j: Listing) => safeUrl(j.url) || safeUrl(j.links?.[0]?.href) || safeUrl(j.bookmark?.url);
+const stripTags = (t: string) => t.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 const descText = (j: Listing) => {
   const d = typeof j.desc === 'string' ? j.desc : j.desc?.html || '';
   return d.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -168,21 +169,21 @@ export const ScholarshipsPage: React.FC = () => {
         {j.org && j.place && <p className="mt-0.5 text-xs text-horizon-subtext">{j.org}</p>}
         {j.deadline && <p className="mt-1.5 text-xs font-semibold text-horizon-text">Deadline: {deadlineLabel(j.deadline)}</p>}
         {(j.facts ?? []).slice(0, open ? 12 : 3).map((f, i) => (
-          <p key={i} className="mt-1 text-xs text-horizon-subtext"><strong className="text-horizon-text">{f.k}:</strong> {f.v}</p>
+          <p key={i} className="mt-1 text-xs text-horizon-subtext"><strong className="text-horizon-text">{stripTags(f.k)}:</strong> {stripTags(f.v)}</p>
         ))}
         {open && (
           <div className="mt-2 space-y-2">
-            {j.unverified && <p className="rounded-xl bg-amber-500/10 p-3 text-xs font-semibold text-amber-800 dark:text-amber-200">{j.unverified}</p>}
+            {j.unverified && <p className="rounded-xl bg-amber-500/10 p-3 text-xs font-semibold text-amber-800 dark:text-amber-200">{stripTags(j.unverified)}</p>}
             {descText(j) && <p className="text-xs leading-relaxed text-horizon-subtext">{descText(j)}</p>}
             {(j.steps ?? []).length > 0 && (
               <div>
-                <p className="text-xs font-bold text-horizon-text">{j.stepsTitle || 'How to apply'}</p>
+                <p className="text-xs font-bold text-horizon-text">{j.stepsTitle ? stripTags(j.stepsTitle) : 'How to apply'}</p>
                 <ol className="mt-1 list-decimal space-y-1 pl-5 text-xs text-horizon-subtext">
-                  {(j.steps ?? []).map((s, i) => <li key={i}>{s}</li>)}
+                  {(j.steps ?? []).map((s, i) => <li key={i}>{stripTags(s)}</li>)}
                 </ol>
               </div>
             )}
-            {j.source && <p className="text-[11px] italic text-horizon-subtext">{j.source}</p>}
+            {j.source && <p className="text-[11px] italic text-horizon-subtext">{stripTags(j.source)}</p>}
           </div>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
