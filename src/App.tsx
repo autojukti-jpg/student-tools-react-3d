@@ -13,6 +13,9 @@ import { HomePage } from './pages/HomePage';
 const AIStudyPage = lazy(() =>
   import('./pages/AIStudyPage').then((m) => ({ default: m.AIStudyPage }))
 );
+const IELTSPrepPage = lazy(() =>
+  import('./pages/IELTSPrepPage').then((m) => ({ default: m.IELTSPrepPage }))
+);
 const CalculatorsPage = lazy(() =>
   import('./pages/CalculatorsPage').then((m) => ({ default: m.CalculatorsPage }))
 );
@@ -67,6 +70,7 @@ export const App: React.FC = () => {
                       <Routes>
                         <Route path="/" element={<HomePage />} />
                         <Route path="/ai-study" element={<AIStudyPage />} />
+                        <Route path="/ielts-prep" element={<IELTSPrepPage />} />
                         <Route path="/calculators" element={<CalculatorsPage />} />
                         <Route path="/scholarships" element={<ScholarshipsPage />} />
                         <Route path="/study-abroad" element={<StudyAbroadPage />} />

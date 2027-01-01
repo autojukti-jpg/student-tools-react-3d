@@ -16,8 +16,7 @@ import {
   Sparkles,
   Sun,
   Users,
-  X,
-} from 'lucide-react';
+  X, Headphones } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { translations } from '../data/i18n';
 import { COUNTRIES } from '../data/platformData';
@@ -32,6 +31,7 @@ export const Navbar: React.FC = () => {
   const navItems = [
     { to: '/', label: t.nav.home, icon: Compass },
     { to: '/ai-study', label: 'AI Study', icon: Sparkles },
+    { to: '/ielts-prep', label: 'IELTS', icon: Headphones },
     { to: '/calculators', label: t.nav.calculators, icon: Calculator },
     { to: '/scholarships', label: t.nav.scholarships, icon: GraduationCap },
     { to: '/study-abroad', label: 'Abroad', icon: Globe },
