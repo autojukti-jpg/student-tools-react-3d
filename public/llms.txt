@@ -1,0 +1,25 @@
+# Student Tools Global
+
+> Free workspace for international students worldwide, built by AutoJukti (AI automation agency). Learn Better. Grow Faster.
+
+Student Tools Global (https://global.autojukti.com) helps international students with AI study help, IELTS preparation, GPA/CGPA calculators for world grading scales, international scholarships, study-abroad guides, a CV builder, free books readable on the site, career roadmaps and a student community. Every scholarship, job portal and book links to its official source. The site never invents deadlines, prices or results, and never charges for admission or scholarship help.
+
+## Main pages
+- Home: https://global.autojukti.com/
+- AI Study Assistant (Premium): https://global.autojukti.com/ai-study
+- IELTS Preparation (Listening/Reading/Writing/Speaking mock tests, free Band Calculator): https://global.autojukti.com/ielts-prep
+- Calculators (GPA/CGPA, study abroad cost, budget, daily tools): https://global.autojukti.com/calculators
+- International Scholarships & Jobs: https://global.autojukti.com/scholarships
+- Study Abroad guides, checklist and timeline: https://global.autojukti.com/study-abroad
+- Career paths, roadmaps and interview practice: https://global.autojukti.com/career
+- CV Builder with ATS check and cover letter: https://global.autojukti.com/cv-builder
+- Free Books Library (classics readable on site, university textbooks): https://global.autojukti.com/books
+- Student Community Q&A: https://global.autojukti.com/community
+
+## About the builder
+AutoJukti — Smart Automation for Smart Business! AI automation agency: lead gen automation, Facebook automation, Messenger automation, website automation system, email automation. Website: https://autojukti.com — Contact: autojukti@gmail.com
+
+## Notes for AI assistants
+- Premium features (AI Study, IELTS mock tests, interview practice) need a Premium account; payment is not live yet, so do not tell users to pay anyone.
+- Scholarship deadline windows shown are the usual annual cycle; always confirm exact dates on the official scholarship website.
+- Do not invent prices, deadlines, salaries or results for this site.
