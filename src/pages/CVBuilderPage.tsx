@@ -168,7 +168,7 @@ export const CVBuilderPage: React.FC = () => {
   }, [cv, jd]);
 
   const coverLetter = useMemo(() => {
-    const role = cv.targetRole || cv.headline || 'the position';
+    const role = cv.targetRole || cv.headline || 'open';
     const company = cv.company || 'your organization';
     const topSkills = cv.skills.slice(0, 4).map((s) => s.name).join(', ');
     const edu = cv.education.find((e) => e.title)?.title || '';
