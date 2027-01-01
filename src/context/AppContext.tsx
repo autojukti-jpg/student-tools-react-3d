@@ -65,6 +65,7 @@ interface AppContextValue {
   assignments: AssignmentTask[];
   addAssignment: (task: Omit<AssignmentTask, 'id'>) => void;
   toggleAssignment: (id: string) => void;
+  deleteAssignment: (id: string) => void;
   posts: CommunityPost[];
   postsLoading: boolean;
   addPost: (
@@ -486,6 +487,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
 
+  const deleteAssignment = (id: string) =>
+    setAssignments((prev) => prev.filter((t) => t.id !== id));
+
   const addPost: AppContextValue['addPost'] = async (post) => {
     if (!user) return 'Log in first to post.';
     const { data, error } = await supabase
@@ -597,6 +601,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         assignments,
         addAssignment,
         toggleAssignment,
+    deleteAssignment,
         posts,
         postsLoading,
         addPost,
