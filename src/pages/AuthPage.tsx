@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Check, Lock, ShieldCheck, UserCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SEO } from '../components/SEO';
@@ -13,6 +13,8 @@ export const AuthPage: React.FC = () => {
     signUp,
     signInWithGoogle,
     resetPassword,
+    passwordRecovery,
+    setNewPassword,
     logout,
     updateProfile,
   } = useApp();
@@ -25,6 +27,8 @@ export const AuthPage: React.FC = () => {
   const [editName, setEditName] = useState('');
   const [editUniversity, setEditUniversity] = useState('');
   const [editMajor, setEditMajor] = useState('');
+  const [newPassword, setNewPasswordState] = useState('');
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,6 +41,7 @@ export const AuthPage: React.FC = () => {
         : await signUp(name, email, password);
     setBusy(false);
     if (err) setMessage(err);
+    else if (mode === 'login') navigate('/dashboard');
   };
 
   const handleGoogle = async () => {
@@ -75,7 +80,37 @@ export const AuthPage: React.FC = () => {
               scholarship, GPA, assignment সব অ্যাকাউন্টে সেভ থাকবে।
             </p>
 
-            {authLoading ? (
+            {passwordRecovery ? (
+              <form
+                className="mt-6 space-y-3"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const err = await setNewPassword(newPassword);
+                  if (err) setMessage(err);
+                  else navigate('/dashboard');
+                }}
+              >
+                <p className="text-xs text-horizon-subtext">
+                  নতুন পাসওয়ার্ড বসাও — এরপর এই পাসওয়ার্ড দিয়েই ইমেইল লগইন হবে।
+                </p>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPasswordState(e.target.value)}
+                  placeholder="নতুন পাসওয়ার্ড (অন্তত ১০ অক্ষর, অক্ষর + সংখ্যা)"
+                  required
+                  autoComplete="new-password"
+                  className={inputCls}
+                />
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-horizon-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  পাসওয়ার্ড বসাও
+                </button>
+                {message && <p className="text-xs text-horizon-primary">{message}</p>}
+              </form>
+            ) : authLoading ? (
               <p className="mt-6 text-xs text-horizon-subtext">লগইন অবস্থা দেখা হচ্ছে…</p>
             ) : user ? (
               <div className="mt-6 space-y-4">

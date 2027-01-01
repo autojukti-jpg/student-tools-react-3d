@@ -24,7 +24,7 @@ import { COUNTRIES } from '../data/platformData';
 import { CountryCode } from '../types';
 
 export const Navbar: React.FC = () => {
-  const { theme, toggleTheme, language, setLanguage, country, setCountry, user } = useApp();
+  const { theme, toggleTheme, language, setLanguage, country, setCountry, user, authLoading } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const t = translations[language];
 
@@ -107,7 +107,7 @@ export const Navbar: React.FC = () => {
             to="/auth"
             className="hidden h-8 items-center rounded-lg bg-horizon-primary px-3 text-xs font-semibold text-white transition-colors hover:bg-blue-700 sm:inline-flex"
           >
-            {user ? user.name.split(' ')[0] : t.common.signIn}
+            {authLoading ? '…' : user ? user.name.split(' ')[0] : t.common.signIn}
           </Link>
 
           <button
@@ -197,13 +197,15 @@ export const Navbar: React.FC = () => {
             >
               {user ? `Account (${user.role})` : t.common.signIn}
             </Link>
-            <Link
-              to="/admin"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg border border-horizon-border px-3 py-2 text-xs font-semibold text-horizon-heading"
-            >
-              {t.nav.admin}
-            </Link>
+            {user?.role === 'admin' && (
+              <Link
+                to="/admin"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-lg border border-horizon-border px-3 py-2 text-xs font-semibold text-horizon-heading"
+              >
+                {t.nav.admin}
+              </Link>
+            )}
           </div>
         </div>
       )}

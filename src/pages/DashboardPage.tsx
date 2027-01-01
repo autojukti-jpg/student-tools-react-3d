@@ -48,7 +48,7 @@ export const DashboardPage: React.FC = () => {
       <PageContainer>
         <PageHeader
           badge={`${country} • ${(user?.plan || 'free').toUpperCase()} PLAN`}
-          title={`Welcome, ${user?.name || 'Guest Student'}`}
+          title={authLoading ? 'লোড হচ্ছে…' : `Welcome, ${user?.name || 'Guest Student'}`}
           description={user?.university || 'Personalize your academic profile, deadlines, and saved opportunities.'}
           actions={
             <Link

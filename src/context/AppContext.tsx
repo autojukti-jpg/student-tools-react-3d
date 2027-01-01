@@ -49,6 +49,8 @@ interface AppContextValue {
   signUp: (name: string, email: string, password: string) => Promise<string | null>;
   signInWithGoogle: () => Promise<string | null>;
   resetPassword: (email: string) => Promise<string | null>;
+  passwordRecovery: boolean;
+  setNewPassword: (password: string) => Promise<string | null>;
   logout: () => Promise<void>;
   updateProfile: (partial: Partial<UserProfile>) => void;
   scholarships: Scholarship[];
@@ -115,6 +117,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [user, setUser] = useState<UserProfile | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [scholarships, setScholarships] = useState<Scholarship[]>(VERIFIED_SCHOLARSHIPS);
   const [savedScholarshipIds, setSavedScholarshipIds] = useState<string[]>(() =>
     readLocal('st_saved_sch', [])
@@ -247,13 +250,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       else setAuthLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       if (event === 'SIGNED_OUT' || !session?.user) {
         syncedForRef.current = null;
         setUser(null);
         setAuthLoading(false);
         return;
       }
-      if (syncedForRef.current !== session.user.id) void loadProfile(session.user);
+      if (syncedForRef.current !== session.user.id) {
+        // Defer: calling the database inside the auth callback can
+        // deadlock on the auth lock in some browsers.
+        const authUser = session.user;
+        window.setTimeout(() => void loadProfile(authUser), 0);
+      }
     });
     return () => {
       alive = false;
@@ -359,7 +368,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
 
   const friendlyAuthError = (message: string) => {
-    if (/invalid login credentials/i.test(message)) return 'ইমেইল বা পাসওয়ার্ড ভুল।';
+    if (/invalid login credentials/i.test(message))
+      return 'ইমেইল বা পাসওয়ার্ড ভুল। Google দিয়ে অ্যাকাউন্ট খুলে থাকলে পাসওয়ার্ড নাও থাকতে পারে — Google দিয়ে লগইন করো, অথবা নিচে \'পাসওয়ার্ড ভুলে গেছো\' দিয়ে নতুন পাসওয়ার্ড বসাও।';
     if (/email not confirmed/i.test(message))
       return 'ইমেইল এখনো কনফার্ম হয়নি — inbox/spam দেখে কনফার্ম লিংকে ক্লিক করো।';
     if (/already registered/i.test(message))
@@ -397,18 +407,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
-      options: { redirectTo: authRedirectUrl() },
+      options: { redirectTo: `${authRedirectUrl()}dashboard` },
     });
     return error ? friendlyAuthError(error.message) : null;
   };
 
   const resetPassword = async (email: string) => {
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: authRedirectUrl(),
+      redirectTo: `${authRedirectUrl()}auth`,
     });
     return error
       ? friendlyAuthError(error.message)
       : 'ওই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে।';
+  };
+
+  const setNewPassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) return friendlyAuthError(error.message);
+    setPasswordRecovery(false);
+    return null;
   };
 
   const logout = async () => {
@@ -565,6 +582,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         signUp,
         signInWithGoogle,
         resetPassword,
+        passwordRecovery,
+        setNewPassword,
         logout,
         updateProfile,
         scholarships,
