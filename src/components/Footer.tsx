@@ -5,7 +5,7 @@ import { GraduationCap } from 'lucide-react';
 export const Footer: React.FC = () => {
   return (
     <footer className="no-print mt-16 border-t border-horizon-border bg-horizon-surface">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-horizon-primary text-white">
