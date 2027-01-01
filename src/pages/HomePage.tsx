@@ -299,13 +299,12 @@ export const HomePage: React.FC = () => {
         <section className="mt-14 rounded-3xl border border-horizon-border bg-horizon-surface p-6 shadow-card sm:p-10">
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <Badge variant="primary">AI Study Architecture</Badge>
+              <Badge variant="primary">AI Study Assistant</Badge>
               <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-horizon-heading sm:text-3xl">
                 Turn Lecture Notes into Summaries, Flashcards & Study Plans
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-horizon-body">
-                Upload study text securely and connect your own backend AI proxy endpoint — API keys
-                are never stored or exposed in browser code.
+                Premium অ্যাকাউন্টে AI দিয়ে পড়া বোঝা, নোট, flashcard আর quiz বানাও।
               </p>
               <ul className="mt-5 space-y-2 text-xs text-horizon-body">
                 <li className="flex items-center gap-2">
@@ -315,7 +314,7 @@ export const HomePage: React.FC = () => {
                   <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> Flashcards, Quizzes & 7-Day Plans
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> Server-side proxy ready (`VITE_AI_PROXY_URL`)
+                  <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> একই Student Tools অ্যাকাউন্টে লগইন
                 </li>
               </ul>
               <Link to="/ai-study" className="mt-6 inline-block">

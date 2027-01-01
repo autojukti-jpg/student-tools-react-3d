@@ -1,21 +1,21 @@
 import React, { useState } from 'react';
 import { Flag, MessageSquare, ShieldAlert, Trash2, Users } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { CommunityPost } from '../types';
+import { Link } from 'react-router-dom';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
 
 export const CommunityPage: React.FC = () => {
-  const { posts, addPost, reportPost, deletePost, user } = useApp();
+  const { posts, postsLoading, addPost, reportPost, deletePost, user } = useApp();
+  const CATEGORIES = ['SSC', 'HSC', 'Diploma', 'BSc', 'Job', 'অন্যান্য'];
   const [groupFilter, setGroupFilter] = useState('ALL');
   const [title, setTitle] = useState('');
-  const [group, setGroup] = useState('Bangladesh Students Global');
-  const [groupType, setGroupType] = useState<CommunityPost['groupType']>('Country');
-  const [content, setContent] = useState('');
+  const [group, setGroup] = useState('SSC');
+    const [content, setContent] = useState('');
   const [lastPostTime, setLastPostTime] = useState<number>(0);
   const [notice, setNotice] = useState('');
 
-  const handlePublish = (e: React.FormEvent) => {
+  const handlePublish = async (e: React.FormEvent) => {
     e.preventDefault();
     const now = Date.now();
     if (now - lastPostTime < 10000) {
@@ -23,20 +23,27 @@ export const CommunityPage: React.FC = () => {
       return;
     }
     if (!title.trim() || !content.trim()) return;
-    addPost({
-      author: user?.name || 'Student Member',
+    if (!user) {
+      setNotice('পোস্ট করতে আগে লগইন করো।');
+      return;
+    }
+    const err = await addPost({
       group,
-      groupType,
+      groupType: group,
       title: title.trim(),
       content: content.trim(),
     });
+    if (err) {
+      setNotice(err);
+      return;
+    }
     setLastPostTime(now);
     setTitle('');
     setContent('');
-    setNotice('Post published to the community.');
+    setNotice('Post published — মূল Student Tools community-তেও দেখা যাবে।');
   };
 
-  const filtered = posts.filter((p) => groupFilter === 'ALL' || p.groupType === groupFilter);
+  const filtered = posts.filter((p) => groupFilter === 'ALL' || p.group === groupFilter);
 
   return (
     <PageTransition>
@@ -59,11 +66,10 @@ export const CommunityPage: React.FC = () => {
             onChange={(e) => setGroupFilter(e.target.value)}
             className="rounded-xl border border-horizon-border bg-horizon-surface px-3 py-2 text-xs text-horizon-text"
           >
-            <option value="ALL">All Groups</option>
-            <option value="Country">Country Groups</option>
-            <option value="University">University Groups</option>
-            <option value="Subject">Subject Communities</option>
-            <option value="Study Partner">Find Study Partners</option>
+            <option value="ALL">সব category</option>
+            {CATEGORIES.map((c) => (
+              <option key={c} value={c}>{c}</option>
+            ))}
           </select>
         </div>
 
@@ -77,22 +83,14 @@ export const CommunityPage: React.FC = () => {
             </h2>
             <div className="mt-4 space-y-3">
               <select
-                value={groupType}
-                onChange={(e) => setGroupType(e.target.value as CommunityPost['groupType'])}
-                className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
-              >
-                <option value="Country">Country Group</option>
-                <option value="University">University Group</option>
-                <option value="Subject">Subject Community</option>
-                <option value="Study Partner">Find Study Partner</option>
-              </select>
-              <input
-                type="text"
                 value={group}
                 onChange={(e) => setGroup(e.target.value)}
-                placeholder="Group Name"
                 className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
-              />
+              >
+                {CATEGORIES.map((c) => (
+                  <option key={c} value={c}>{c}</option>
+                ))}
+              </select>
               <input
                 type="text"
                 value={title}
@@ -107,17 +105,34 @@ export const CommunityPage: React.FC = () => {
                 placeholder="Share helpful details..."
                 className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
               />
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-horizon-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
-              >
-                Publish Post
-              </button>
+              {user ? (
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-horizon-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  Publish Post
+                </button>
+              ) : (
+                <Link
+                  to="/auth"
+                  className="block w-full rounded-xl bg-horizon-primary px-4 py-2.5 text-center text-xs font-semibold text-white hover:bg-blue-700"
+                >
+                  পোস্ট করতে লগইন করো
+                </Link>
+              )}
               {notice && <p className="text-xs text-horizon-emerald">{notice}</p>}
             </div>
           </form>
 
           <div className="space-y-4 lg:col-span-2">
+            {postsLoading && (
+              <p className="text-xs text-horizon-subtext">Community পোস্ট লোড হচ্ছে…</p>
+            )}
+            {!postsLoading && filtered.length === 0 && (
+              <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 text-xs text-horizon-subtext shadow-card">
+                এখনো কোনো পোস্ট নেই এই category-তে। লগইন করে প্রথম প্রশ্নটা তুমিই করো।
+              </div>
+            )}
             {filtered.map((post) => (
               <div
                 key={post.id}
@@ -126,7 +141,7 @@ export const CommunityPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1 rounded-md bg-horizon-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-horizon-primary">
-                      <Users className="h-3 w-3" /> {post.groupType}: {post.group}
+                      <Users className="h-3 w-3" /> {post.group}
                     </span>
                     {post.reported && (
                       <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600">
@@ -150,15 +165,15 @@ export const CommunityPage: React.FC = () => {
                   <div className="flex gap-3">
                     <button
                       type="button"
-                      onClick={() => reportPost(post.id, 'User flagged for moderation')}
+                      onClick={async () => setNotice((await reportPost(post.id, 'User flagged for moderation')) || 'রিপোর্ট পৌঁছেছে, টিম দেখবে।')}
                       className="inline-flex items-center gap-1 hover:text-amber-600"
                     >
                       <Flag className="h-3.5 w-3.5" /> Report
                     </button>
-                    {(user?.role === 'admin' || user?.role === 'moderator') && (
+                    {(user?.role === 'admin' || user?.role === 'moderator' || (user && post.userId === user.id)) && (
                       <button
                         type="button"
-                        onClick={() => deletePost(post.id)}
+                        onClick={async () => setNotice((await deletePost(post.id)) || 'পোস্ট মোছা হয়েছে।')}
                         className="inline-flex items-center gap-1 text-red-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Remove

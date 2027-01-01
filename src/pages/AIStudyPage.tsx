@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { BookOpen, FileUp, Layers, ListChecks, Sparkles } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
@@ -11,9 +12,6 @@ export const AIStudyPage: React.FC = () => {
   const [mode, setMode] = useState<AiMode>('tutor');
   const [subject, setSubject] = useState('Computer Science / IELTS');
   const [inputText, setInputText] = useState('');
-  const [apiEndpoint, setApiEndpoint] = useState<string>(
-    import.meta.env.VITE_AI_PROXY_URL || ''
-  );
   const [output, setOutput] = useState<string>('');
   const [loading, setLoading] = useState(false);
 
@@ -25,48 +23,73 @@ export const AIStudyPage: React.FC = () => {
       setInputText(text.slice(0, 8000));
     } else {
       setInputText(
-        `[Uploaded Document: ${file.name} (${Math.round(file.size / 1024)} KB)]\nPaste key excerpt or connect your server-side PDF parser endpoint to extract full text.`
+        'এই file থেকে লেখা পড়া যায়নি — .txt/.md file দাও, অথবা লেখাটা কপি করে নিচে বসাও।'
       );
     }
   };
 
-  const handleGenerate = async () => {
-    if (!inputText.trim()) return;
-    setLoading(true);
-    trackToolUsage('AI Study Assistant');
+  const isPremium = user?.plan === 'premium' || user?.role === 'admin';
 
-    // If a secure backend AI proxy endpoint is configured, call it (no API keys in frontend).
-    if (apiEndpoint.trim()) {
-      try {
-        const res = await fetch(apiEndpoint.trim(), {
+  const handleGenerate = async () => {
+    if (!inputText.trim() || loading) return;
+    if (!user) {
+      setOutput('AI Study ব্যবহার করতে আগে লগইন করো।');
+      return;
+    }
+    if (!isPremium) {
+      setOutput(
+        'AI Study Assistant Premium (Paid) অ্যাকাউন্টের জন্য। তোমার অ্যাকাউন্ট এখন Free — payment চালু হলে Premium নেওয়া যাবে, এখন টাকা পাঠিও না।'
+      );
+      return;
+    }
+    setLoading(true);
+    setOutput('');
+    trackToolUsage('AI Study Assistant');
+    const modeInstruction: Record<AiMode, string> = {
+      tutor: 'বিষয়টা সহজ বাংলায় ধাপে ধাপে বুঝিয়ে দাও, উদাহরণসহ।',
+      summary: 'নিচের লেখাটার সংক্ষিপ্ত সারাংশ দাও, মূল পয়েন্টগুলো আলাদা করে।',
+      notes: 'নিচের লেখা থেকে পরীক্ষার জন্য গোছানো নোট বানাও।',
+      flashcards: 'নিচের লেখা থেকে প্রশ্ন-উত্তর flashcard বানাও।',
+      quiz: 'নিচের লেখা থেকে MCQ practice quiz বানাও, শেষে উত্তরসহ।',
+      plan: 'এই বিষয়ের জন্য ৭ দিনের পড়ার plan বানাও।',
+    };
+    try {
+      const ctrl = new AbortController();
+      const timer = window.setTimeout(() => ctrl.abort(), 120000);
+      const res = await fetch(
+        'https://n8n-f2ty.srv1670697.hstgr.cloud/webhook/ai-study-assistant',
+        {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ mode, subject, content: inputText }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          setOutput(data.result || JSON.stringify(data, null, 2));
-          setLoading(false);
-          return;
+          body: JSON.stringify({
+            level: 'BSc',
+            question: `${modeInstruction[mode]}
+
+${inputText.trim()}`,
+            subject,
+            chapter: '',
+            wantInfographic: false,
+            hasImage: false,
+            imageBase64: '',
+            imageMime: '',
+            systemPrompt:
+              'You are AI Study Assistant for Bangladeshi students. Answer in simple Bangla with English terms where needed. Use Markdown headings and lists. Never invent facts, page numbers or board questions. If unsure, say so plainly.',
+          }),
+          signal: ctrl.signal,
         }
-      } catch {
-        // Fall through to structured local study organizer notice
-      }
+      );
+      window.clearTimeout(timer);
+      if (!res.ok) throw new Error('bad');
+      const j = await res.json();
+      const a = typeof j === 'string' ? JSON.parse(j) : j.answer || j;
+      const text = [a.title, a.markdown].filter(Boolean).join('\n\n');
+      if (!text) throw new Error('shape');
+      setOutput(text);
+    } catch {
+      setOutput('উত্তর আনা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করো।');
+    } finally {
+      setLoading(false);
     }
-
-    // Structured local fallback when no backend proxy URL is connected yet
-    const snippet = inputText.trim().slice(0, 260);
-    const modeTemplates: Record<AiMode, string> = {
-      tutor: `Subject: ${subject}\n\nStructured Explanation:\n1. Core Concept: Break down "${snippet}..." into definitions, cause-and-effect, and real examples.\n2. Self-Check Question: Can you explain the main takeaway in two sentences without looking at notes?\n\nTip: Configure your server-side AI proxy endpoint (VITE_AI_PROXY_URL) for live LLM tutoring.`,
-      summary: `Document Summary (${subject}):\n• Main Theme: ${snippet}...\n• Key Action Items: Review core definitions and verify formulas.\n• Connect a backend AI proxy endpoint for full multi-page PDF summarization.`,
-      notes: `# Study Notes — ${subject}\n\n## Key Points\n- Source excerpt: ${snippet}...\n- Important Terms: [Highlight key vocabulary]\n- Review Schedule: Day 1, Day 3, Day 7`,
-      flashcards: `Flashcard 1:\nQ: What is the primary concept in "${subject}" from your text?\nA: ${snippet}...\n\nFlashcard 2:\nQ: How does this apply to exam problem-solving?\nA: Practice with past questions and active recall.`,
-      quiz: `Practice Quiz (${subject}):\nQ1. Based on your notes ("${snippet.slice(0, 90)}..."), which principle is central?\nA) Core Definition\nB) Unrelated Factor\nC) None of the above\nAnswer: A`,
-      plan: `7-Day Study Plan (${subject}):\n• Day 1–2: Read & annotate core material\n• Day 3–4: Active recall with flashcards\n• Day 5: Timed practice questions\n• Day 6–7: Mock review & weak-area revision`,
-    };
-
-    setOutput(modeTemplates[mode]);
-    setLoading(false);
   };
 
   return (
@@ -84,7 +107,7 @@ export const AIStudyPage: React.FC = () => {
               AI Study Assistant
             </h1>
             <p className="mt-1 text-sm text-horizon-subtext">
-              Plan: <strong className="uppercase text-horizon-primary">{user?.plan || 'free'}</strong> • Secure backend proxy architecture (API keys never exposed in frontend).
+              Plan: <strong className="uppercase text-horizon-primary">{user?.plan || 'free'}</strong> • Premium অ্যাকাউন্টে চালু
             </p>
           </div>
         </div>
@@ -118,7 +141,7 @@ export const AIStudyPage: React.FC = () => {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3">
               <div>
                 <label className="block text-xs font-medium text-horizon-subtext">Subject</label>
                 <input
@@ -128,27 +151,15 @@ export const AIStudyPage: React.FC = () => {
                   className="mt-1 w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-horizon-subtext">
-                  Backend AI Proxy URL (Optional)
-                </label>
-                <input
-                  type="url"
-                  value={apiEndpoint}
-                  onChange={(e) => setApiEndpoint(e.target.value)}
-                  placeholder="https://api.student.autojukti.com/ai"
-                  className="mt-1 w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
-                />
-              </div>
             </div>
 
             <div className="mt-4">
               <label className="block text-xs font-medium text-horizon-subtext">
-                Upload Study Document (.txt, .md, .pdf)
+                Upload Study Notes (.txt, .md)
               </label>
               <input
                 type="file"
-                accept=".txt,.md,.pdf"
+                accept=".txt,.md"
                 onChange={handleFileUpload}
                 className="mt-1 block w-full text-xs text-horizon-subtext file:mr-3 file:rounded-lg file:border-0 file:bg-horizon-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-horizon-primary"
               />
@@ -162,6 +173,15 @@ export const AIStudyPage: React.FC = () => {
               className="mt-4 w-full rounded-xl border border-horizon-border bg-horizon-bg p-3 text-xs leading-relaxed text-horizon-text"
             />
 
+            {!user && (
+              <p className="mt-4 text-xs text-horizon-subtext">
+                ব্যবহার করতে{' '}
+                <Link to="/auth" className="font-semibold text-horizon-primary hover:underline">
+                  লগইন করো
+                </Link>
+                ।
+              </p>
+            )}
             <button
               type="button"
               disabled={loading}

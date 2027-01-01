@@ -335,48 +335,9 @@ export const BOOK_RESOURCES: BookResource[] = [
   },
 ];
 
-export const INITIAL_COMMUNITY_POSTS: CommunityPost[] = [
-  {
-    id: 'post-1',
-    author: 'Nafis Rahman',
-    group: 'Bangladesh to Germany (Masters)',
-    groupType: 'Country',
-    title: 'Checklist for APS / Embassy & Blocked Account timing',
-    content: 'Start your university applications on Uni-Assist early and keep your certified transcripts ready before booking embassy slots.',
-    createdAt: '2026-12-29',
-    replies: 4,
-  },
-  {
-    id: 'post-2',
-    author: 'Sofia Martinez',
-    group: 'IELTS Academic 7.5+ Study Partners',
-    groupType: 'Study Partner',
-    title: 'Looking for a Speaking Part 2 & 3 practice partner (GMT+6 / GMT+1)',
-    content: 'Practicing 20 minutes daily via structured cue-card prompts. Happy to swap feedback on Task 2 essays.',
-    createdAt: '2026-12-30',
-    replies: 7,
-  },
-  {
-    id: 'post-3',
-    author: 'Tanvir Ahmed',
-    group: 'Computer Science & Research',
-    groupType: 'Subject',
-    title: 'Comparing APA 7th vs IEEE citation for undergraduate thesis',
-    content: 'Check your department handbook first—most CS departments in BD and Europe prefer IEEE, while HCI/Education use APA.',
-    createdAt: '2026-12-31',
-    replies: 3,
-  },
-];
+export const INITIAL_COMMUNITY_POSTS: CommunityPost[] = [];
 
-export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
-  {
-    id: 'ann-1',
-    title: 'Welcome to Student Tools (student.autojukti.com)',
-    message: 'Switch between Bangladesh and International modes anytime from the top country & language bar.',
-    audience: 'All',
-    createdAt: '2027-01-01',
-  },
-];
+export const INITIAL_ANNOUNCEMENTS: Announcement[] = [];
 
 export const STUDENT_DISCOUNTS = [
   {

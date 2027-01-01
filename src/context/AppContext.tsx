@@ -1,4 +1,13 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import type { User } from '@supabase/supabase-js';
+import { authRedirectUrl, supabase } from '../lib/supabase';
 import {
   Announcement,
   AssignmentTask,
@@ -13,12 +22,19 @@ import {
   UserProfile,
   UserRole,
 } from '../types';
-import {
-  CAREER_OPPORTUNITIES,
-  INITIAL_ANNOUNCEMENTS,
-  INITIAL_COMMUNITY_POSTS,
-  VERIFIED_SCHOLARSHIPS,
-} from '../data/platformData';
+import { CAREER_OPPORTUNITIES, VERIFIED_SCHOLARSHIPS } from '../data/platformData';
+
+/**
+ * Real account + database wiring.
+ *
+ * Login uses the same Student Tools account as student.autojukti.com
+ * (email/password + Google). Profile, plan and role come from the
+ * `profiles` table — nobody can switch themselves to admin or premium.
+ * Personal lists (saved scholarships/jobs, GPA history, assignments,
+ * goals, favourites) sync to the account, community posts live in the
+ * shared `community_questions` table, and announcements come from
+ * `site_meta`, so this app and the main site share one database.
+ */
 
 interface AppContextValue {
   theme: ThemeMode;
@@ -28,12 +44,15 @@ interface AppContextValue {
   country: CountryCode;
   setCountry: (country: CountryCode) => void;
   user: UserProfile | null;
-  login: (email: string, name: string, role?: UserRole) => void;
-  logout: () => void;
+  authLoading: boolean;
+  signIn: (email: string, password: string) => Promise<string | null>;
+  signUp: (name: string, email: string, password: string) => Promise<string | null>;
+  signInWithGoogle: () => Promise<string | null>;
+  resetPassword: (email: string) => Promise<string | null>;
+  logout: () => Promise<void>;
   updateProfile: (partial: Partial<UserProfile>) => void;
-  setPlan: (plan: PlanTier) => void;
   scholarships: Scholarship[];
-  addScholarship: (s: Scholarship) => void;
+  addScholarship: (s: Scholarship) => Promise<string | null>;
   savedScholarshipIds: string[];
   toggleSaveScholarship: (id: string) => void;
   jobs: JobOpportunity[];
@@ -45,11 +64,14 @@ interface AppContextValue {
   addAssignment: (task: Omit<AssignmentTask, 'id'>) => void;
   toggleAssignment: (id: string) => void;
   posts: CommunityPost[];
-  addPost: (post: Omit<CommunityPost, 'id' | 'createdAt' | 'replies'>) => void;
-  reportPost: (id: string, reason: string) => void;
-  deletePost: (id: string) => void;
+  postsLoading: boolean;
+  addPost: (
+    post: Omit<CommunityPost, 'id' | 'createdAt' | 'replies' | 'author' | 'userId'>
+  ) => Promise<string | null>;
+  reportPost: (id: string, reason: string) => Promise<string | null>;
+  deletePost: (id: string) => Promise<string | null>;
   announcements: Announcement[];
-  addAnnouncement: (ann: Omit<Announcement, 'id' | 'createdAt'>) => void;
+  addAnnouncement: (ann: Omit<Announcement, 'id' | 'createdAt'>) => Promise<string | null>;
   toolUsageCounts: Record<string, number>;
   trackToolUsage: (toolName: string) => void;
   toggleFavouriteTool: (toolId: string) => void;
@@ -57,198 +79,466 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | undefined>(undefined);
 
-const DEFAULT_USER: UserProfile = {
-  id: 'usr-demo-1',
-  name: 'Student Member',
-  email: 'student@autojukti.com',
-  role: 'student',
-  country: 'BD',
-  plan: 'free',
-  university: 'University of Dhaka / Global Applicant',
-  major: 'Computer Science & Engineering',
-  learningGoals: ['Complete IELTS Academic 7.5+', 'Apply for DAAD / Chevening', 'Maintain CGPA 3.75+'],
-  favouriteTools: ['calculators', 'scholarships', 'ai-study', 'cv-builder'],
-};
+const ADMIN_EMAIL = 'autojukti@gmail.com';
+
+function readLocal<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+interface SyncedState {
+  savedScholarshipIds?: string[];
+  savedJobStatuses?: Record<string, JobOpportunity['status']>;
+  gpaHistory?: GpaRecord[];
+  assignments?: AssignmentTask[];
+  learningGoals?: string[];
+  favouriteTools?: string[];
+  university?: string;
+  major?: string;
+  country?: CountryCode;
+  toolUsageCounts?: Record<string, number>;
+}
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<ThemeMode>(() => {
-    const saved = localStorage.getItem('st_theme');
-    return saved === 'dark' ? 'dark' : 'light';
-  });
-  const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem('st_lang');
-    return saved === 'bn' ? 'bn' : 'en';
-  });
-  const [country, setCountry] = useState<CountryCode>(() => {
-    return (localStorage.getItem('st_country') as CountryCode) || 'BD';
-  });
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    const saved = localStorage.getItem('st_user');
-    return saved ? JSON.parse(saved) : DEFAULT_USER;
-  });
-
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    localStorage.getItem('st_theme') === 'dark' ? 'dark' : 'light'
+  );
+  const [language, setLanguage] = useState<Language>(() =>
+    localStorage.getItem('st_lang') === 'bn' ? 'bn' : 'en'
+  );
+  const [country, setCountry] = useState<CountryCode>(
+    () => (localStorage.getItem('st_country') as CountryCode) || 'BD'
+  );
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [scholarships, setScholarships] = useState<Scholarship[]>(VERIFIED_SCHOLARSHIPS);
-  const [savedScholarshipIds, setSavedScholarshipIds] = useState<string[]>(() => {
-    const saved = localStorage.getItem('st_saved_sch');
-    return saved ? JSON.parse(saved) : ['sch-chevening', 'sch-pmeat-bd'];
-  });
+  const [savedScholarshipIds, setSavedScholarshipIds] = useState<string[]>(() =>
+    readLocal('st_saved_sch', [])
+  );
   const [jobs] = useState<JobOpportunity[]>(CAREER_OPPORTUNITIES);
-  const [savedJobStatuses, setSavedJobStatuses] = useState<Record<string, JobOpportunity['status']>>({
-    'job-bd-bpsc': 'Saved',
-    'job-global-gsoc': 'Applied',
-  });
-  const [gpaHistory, setGpaHistory] = useState<GpaRecord[]>(() => {
-    const saved = localStorage.getItem('st_gpa_history');
-    return saved ? JSON.parse(saved) : [];
-  });
-  const [assignments, setAssignments] = useState<AssignmentTask[]>([
-    {
-      id: 'task-1',
-      title: 'IELTS Writing Task 2 Practice Essay',
-      course: 'IELTS Prep',
-      dueDate: '2027-01-08',
-      type: 'Assignment',
-      completed: false,
-    },
-    {
-      id: 'task-2',
-      title: 'Data Structures Midterm Exam',
-      course: 'CSE-204',
-      dueDate: '2027-01-15',
-      type: 'Exam',
-      completed: false,
-    },
-  ]);
-  const [posts, setPosts] = useState<CommunityPost[]>(INITIAL_COMMUNITY_POSTS);
-  const [announcements, setAnnouncements] = useState<Announcement[]>(INITIAL_ANNOUNCEMENTS);
-  const [toolUsageCounts, setToolUsageCounts] = useState<Record<string, number>>(() => {
-    const saved = localStorage.getItem('st_tool_usage');
-    return saved ? JSON.parse(saved) : {};
-  });
+  const [savedJobStatuses, setSavedJobStatuses] = useState<
+    Record<string, JobOpportunity['status']>
+  >(() => readLocal('st_job_status', {}));
+  const [gpaHistory, setGpaHistory] = useState<GpaRecord[]>(() =>
+    readLocal('st_gpa_history', [])
+  );
+  const [assignments, setAssignments] = useState<AssignmentTask[]>(() =>
+    readLocal('st_assignments', [])
+  );
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [toolUsageCounts, setToolUsageCounts] = useState<Record<string, number>>(() =>
+    readLocal('st_tool_usage', {})
+  );
+
+  // Which account the synced lists currently belong to (guards the
+  // account-save effect from overwriting a fresh login with guest data).
+  const syncedForRef = useRef<string | null>(null);
+  const saveTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
     localStorage.setItem('st_theme', theme);
   }, [theme]);
+  useEffect(() => localStorage.setItem('st_lang', language), [language]);
+  useEffect(() => localStorage.setItem('st_country', country), [country]);
+  useEffect(
+    () => localStorage.setItem('st_saved_sch', JSON.stringify(savedScholarshipIds)),
+    [savedScholarshipIds]
+  );
+  useEffect(
+    () => localStorage.setItem('st_job_status', JSON.stringify(savedJobStatuses)),
+    [savedJobStatuses]
+  );
+  useEffect(
+    () => localStorage.setItem('st_gpa_history', JSON.stringify(gpaHistory)),
+    [gpaHistory]
+  );
+  useEffect(
+    () => localStorage.setItem('st_assignments', JSON.stringify(assignments)),
+    [assignments]
+  );
+  useEffect(
+    () => localStorage.setItem('st_tool_usage', JSON.stringify(toolUsageCounts)),
+    [toolUsageCounts]
+  );
+
+  const applySyncedState = useCallback((s: SyncedState) => {
+    if (Array.isArray(s.savedScholarshipIds))
+      setSavedScholarshipIds((prev) => [...new Set([...prev, ...s.savedScholarshipIds!])]);
+    if (s.savedJobStatuses)
+      setSavedJobStatuses((prev) => ({ ...s.savedJobStatuses, ...prev }));
+    if (Array.isArray(s.gpaHistory) && s.gpaHistory.length) setGpaHistory(s.gpaHistory);
+    if (Array.isArray(s.assignments) && s.assignments.length) setAssignments(s.assignments);
+    if (s.toolUsageCounts) setToolUsageCounts(s.toolUsageCounts);
+    if (s.country) setCountry(s.country);
+  }, []);
+
+  const loadProfile = useCallback(
+    async (authUser: User) => {
+      const meta = (authUser.user_metadata || {}) as Record<string, unknown>;
+      const metaName =
+        (typeof meta.full_name === 'string' && meta.full_name) ||
+        (typeof meta.name === 'string' && meta.name) ||
+        '';
+      // Make sure a profiles row exists so the account shows in Admin.
+      await supabase
+        .from('profiles')
+        .upsert(
+          { id: authUser.id, email: authUser.email ?? null, name: metaName || null },
+          { onConflict: 'id', ignoreDuplicates: true }
+        )
+        .then(
+          () => undefined,
+          () => undefined
+        );
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('name,email,plan,plan_until,role,photo_url,education_level')
+        .eq('id', authUser.id)
+        .maybeSingle();
+
+      const email = authUser.email || profile?.email || '';
+      const role: UserRole =
+        email.toLowerCase() === ADMIN_EMAIL || profile?.role === 'admin'
+          ? 'admin'
+          : profile?.role === 'moderator'
+            ? 'moderator'
+            : 'student';
+      const plan: PlanTier =
+        profile?.plan === 'paid' &&
+        (!profile.plan_until || new Date(profile.plan_until) > new Date())
+          ? 'premium'
+          : 'free';
+      const synced = (meta.react3d || {}) as SyncedState;
+
+      syncedForRef.current = authUser.id;
+      applySyncedState(synced);
+      setUser({
+        id: authUser.id,
+        name: profile?.name || metaName || email.split('@')[0] || 'Student',
+        email,
+        role,
+        country: synced.country || country,
+        plan,
+        university: synced.university || '',
+        major: synced.major || (profile?.education_level as string) || '',
+        learningGoals: Array.isArray(synced.learningGoals) ? synced.learningGoals : [],
+        favouriteTools: Array.isArray(synced.favouriteTools) ? synced.favouriteTools : [],
+        photoUrl:
+          profile?.photo_url ||
+          (typeof meta.avatar_url === 'string' ? meta.avatar_url : undefined),
+      });
+      setAuthLoading(false);
+    },
+    [applySyncedState, country]
+  );
 
   useEffect(() => {
-    localStorage.setItem('st_lang', language);
-  }, [language]);
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!alive) return;
+      if (data.session?.user) void loadProfile(data.session.user);
+      else setAuthLoading(false);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session?.user) {
+        syncedForRef.current = null;
+        setUser(null);
+        setAuthLoading(false);
+        return;
+      }
+      if (syncedForRef.current !== session.user.id) void loadProfile(session.user);
+    });
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
+  // Save personal lists to the account (debounced) so they follow the
+  // student across devices, like CodeLearn progress does.
   useEffect(() => {
-    localStorage.setItem('st_country', country);
-  }, [country]);
+    if (!user || syncedForRef.current !== user.id) return;
+    window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      const synced: SyncedState = {
+        savedScholarshipIds,
+        savedJobStatuses,
+        gpaHistory,
+        assignments,
+        learningGoals: user.learningGoals,
+        favouriteTools: user.favouriteTools,
+        university: user.university,
+        major: user.major,
+        country,
+        toolUsageCounts,
+      };
+      void supabase.auth.updateUser({ data: { react3d: synced } });
+    }, 900);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    user?.id,
+    user?.learningGoals,
+    user?.favouriteTools,
+    user?.university,
+    user?.major,
+    savedScholarshipIds,
+    savedJobStatuses,
+    gpaHistory,
+    assignments,
+    country,
+    toolUsageCounts,
+  ]);
 
+  // Community posts + announcement from the shared database.
   useEffect(() => {
-    if (user) localStorage.setItem('st_user', JSON.stringify(user));
-    else localStorage.removeItem('st_user');
-  }, [user]);
-
-  useEffect(() => {
-    localStorage.setItem('st_saved_sch', JSON.stringify(savedScholarshipIds));
-  }, [savedScholarshipIds]);
-
-  useEffect(() => {
-    localStorage.setItem('st_gpa_history', JSON.stringify(gpaHistory));
-  }, [gpaHistory]);
-
-  useEffect(() => {
-    localStorage.setItem('st_tool_usage', JSON.stringify(toolUsageCounts));
-  }, [toolUsageCounts]);
+    let alive = true;
+    (async () => {
+      const [{ data: qs }, { data: meta }] = await Promise.all([
+        supabase
+          .from('community_questions')
+          .select('id,user_id,author_name,category,title,body,created_at')
+          .order('created_at', { ascending: false })
+          .limit(100),
+        supabase.from('site_meta').select('value').eq('key', 'announcement').maybeSingle(),
+      ]);
+      if (!alive) return;
+      const list = (qs || []) as Array<Record<string, string>>;
+      let replyCounts: Record<string, number> = {};
+      if (list.length) {
+        const { data: ans } = await supabase
+          .from('community_answers')
+          .select('question_id')
+          .in(
+            'question_id',
+            list.map((q) => q.id)
+          )
+          .limit(2000);
+        for (const a of (ans || []) as Array<{ question_id: string }>)
+          replyCounts[a.question_id] = (replyCounts[a.question_id] || 0) + 1;
+      }
+      if (!alive) return;
+      setPosts(
+        list.map((q) => ({
+          id: q.id,
+          userId: q.user_id,
+          author: q.author_name || 'Student',
+          group: q.category || 'অন্যান্য',
+          groupType: q.category || 'অন্যান্য',
+          title: q.title,
+          content: q.body,
+          createdAt: (q.created_at || '').slice(0, 10),
+          replies: replyCounts[q.id] || 0,
+        }))
+      );
+      setPostsLoading(false);
+      const annText = typeof meta?.value === 'string' ? meta.value.trim() : '';
+      if (annText)
+        setAnnouncements([
+          {
+            id: 'site-announcement',
+            title: 'Announcement',
+            message: annText,
+            audience: 'All',
+            createdAt: '',
+          },
+        ]);
+    })().catch(() => alive && setPostsLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));
 
-  const login = (email: string, name: string, role: UserRole = 'student') => {
-    setUser({
-      ...DEFAULT_USER,
-      id: `usr-${Date.now()}`,
-      email,
-      name,
-      role,
-      country,
+  const friendlyAuthError = (message: string) => {
+    if (/invalid login credentials/i.test(message)) return 'ইমেইল বা পাসওয়ার্ড ভুল।';
+    if (/email not confirmed/i.test(message))
+      return 'ইমেইল এখনো কনফার্ম হয়নি — inbox/spam দেখে কনফার্ম লিংকে ক্লিক করো।';
+    if (/already registered/i.test(message))
+      return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করো।';
+    if (/password/i.test(message) && /least|short|weak/i.test(message))
+      return 'পাসওয়ার্ড অন্তত ১০ অক্ষরের হতে হবে, অক্ষর + সংখ্যা মিলিয়ে দাও।';
+    if (/rate limit|too many/i.test(message))
+      return 'অনেকবার চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করো।';
+    return message;
+  };
+
+  const signIn = async (email: string, password: string) => {
+    const { error } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+    return error ? friendlyAuthError(error.message) : null;
+  };
+
+  const signUp = async (name: string, email: string, password: string) => {
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: {
+        data: { name: name.trim(), full_name: name.trim() },
+        emailRedirectTo: authRedirectUrl(),
+      },
+    });
+    if (error) return friendlyAuthError(error.message);
+    if (!data.session)
+      return 'অ্যাকাউন্ট তৈরি হয়েছে — ইমেইলে কনফার্ম লিংক পাঠানো হয়েছে, ক্লিক করে তারপর লগইন করো।';
+    return null;
+  };
+
+  const signInWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: authRedirectUrl() },
+    });
+    return error ? friendlyAuthError(error.message) : null;
+  };
+
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: authRedirectUrl(),
+    });
+    return error
+      ? friendlyAuthError(error.message)
+      : 'ওই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে।';
+  };
+
+  const logout = async () => {
+    await supabase.auth.signOut();
+    syncedForRef.current = null;
+    setUser(null);
+  };
+
+  const updateProfile = (partial: Partial<UserProfile>) => {
+    setUser((prev) => {
+      if (!prev) return prev;
+      // Role and plan are decided by the database, never by the browser.
+      const { role: _role, plan: _plan, id: _id, email: _email, ...safe } = partial;
+      const next = { ...prev, ...safe };
+      if (safe.name && safe.name !== prev.name)
+        void supabase.from('profiles').update({ name: safe.name }).eq('id', prev.id);
+      return next;
     });
   };
 
-  const logout = () => setUser(null);
-
-  const updateProfile = (partial: Partial<UserProfile>) => {
-    setUser((prev) => (prev ? { ...prev, ...partial } : null));
-  };
-
-  const setPlan = (plan: PlanTier) => {
-    updateProfile({ plan });
-  };
-
-  const addScholarship = (s: Scholarship) => {
+  const addScholarship = async (s: Scholarship) => {
+    if (user?.role !== 'admin') return 'শুধু Admin scholarship যোগ করতে পারবে।';
+    const { error } = await supabase.from('content_items').insert({
+      category: 'scholarships',
+      sort_order: 999,
+      data: {
+        title: s.title,
+        org: s.provider,
+        link: s.officialUrl,
+        source: s.provider,
+        deadline: s.deadline,
+        desc: s.eligibilitySummary,
+      },
+    });
+    if (error) return `ডাটাবেসে সেভ হয়নি: ${error.message}`;
     setScholarships((prev) => [s, ...prev]);
+    return null;
   };
 
-  const toggleSaveScholarship = (id: string) => {
+  const toggleSaveScholarship = (id: string) =>
     setSavedScholarshipIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
-  };
 
-  const updateJobStatus = (id: string, status: JobOpportunity['status']) => {
+  const updateJobStatus = (id: string, status: JobOpportunity['status']) =>
     setSavedJobStatuses((prev) => ({ ...prev, [id]: status }));
-  };
 
-  const addGpaRecord = (record: Omit<GpaRecord, 'id' | 'createdAt'>) => {
+  const addGpaRecord = (record: Omit<GpaRecord, 'id' | 'createdAt'>) =>
     setGpaHistory((prev) => [
-      {
-        ...record,
-        id: `gpa-${Date.now()}`,
-        createdAt: new Date().toISOString().split('T')[0],
-      },
+      { ...record, id: `gpa-${Date.now()}`, createdAt: new Date().toISOString().slice(0, 10) },
       ...prev,
     ]);
-  };
 
-  const addAssignment = (task: Omit<AssignmentTask, 'id'>) => {
+  const addAssignment = (task: Omit<AssignmentTask, 'id'>) =>
     setAssignments((prev) => [{ ...task, id: `task-${Date.now()}` }, ...prev]);
-  };
 
-  const toggleAssignment = (id: string) => {
+  const toggleAssignment = (id: string) =>
     setAssignments((prev) =>
       prev.map((t) => (t.id === id ? { ...t, completed: !t.completed } : t))
     );
-  };
 
-  const addPost = (post: Omit<CommunityPost, 'id' | 'createdAt' | 'replies'>) => {
+  const addPost: AppContextValue['addPost'] = async (post) => {
+    if (!user) return 'পোস্ট করতে আগে লগইন করো।';
+    const { data, error } = await supabase
+      .from('community_questions')
+      .insert({
+        user_id: user.id,
+        author_name: user.name,
+        author_photo: user.photoUrl || null,
+        category: post.group,
+        title: post.title,
+        body: post.content,
+      })
+      .select('id,user_id,author_name,category,title,body,created_at')
+      .single();
+    if (error) return `পোস্ট সেভ হয়নি: ${error.message}`;
     setPosts((prev) => [
       {
-        ...post,
-        id: `post-${Date.now()}`,
-        createdAt: new Date().toISOString().split('T')[0],
+        id: data.id,
+        userId: data.user_id,
+        author: data.author_name || user.name,
+        group: data.category,
+        groupType: data.category,
+        title: data.title,
+        content: data.body,
+        createdAt: (data.created_at || '').slice(0, 10),
         replies: 0,
       },
       ...prev,
     ]);
+    return null;
   };
 
-  const reportPost = (id: string, reason: string) => {
+  const reportPost = async (id: string, reason: string) => {
+    if (!user) return 'রিপোর্ট করতে আগে লগইন করো।';
+    const { error } = await supabase.from('community_reports').insert({
+      user_id: user.id,
+      target_type: 'question',
+      target_id: id,
+      reason,
+    });
+    if (error) return 'আগেই রিপোর্ট করা আছে, বা রিপোর্ট পাঠানো যায়নি।';
     setPosts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, reported: true, reportReason: reason } : p))
     );
+    return null;
   };
 
-  const deletePost = (id: string) => {
+  const deletePost = async (id: string) => {
+    const { error } = await supabase.from('community_questions').delete().eq('id', id);
+    if (error) return `মোছা যায়নি: ${error.message}`;
     setPosts((prev) => prev.filter((p) => p.id !== id));
+    return null;
   };
 
-  const addAnnouncement = (ann: Omit<Announcement, 'id' | 'createdAt'>) => {
-    setAnnouncements((prev) => [
-      { ...ann, id: `ann-${Date.now()}`, createdAt: new Date().toISOString().split('T')[0] },
-      ...prev,
+  const addAnnouncement = async (ann: Omit<Announcement, 'id' | 'createdAt'>) => {
+    if (user?.role !== 'admin') return 'শুধু Admin announcement দিতে পারবে।';
+    const text = ann.title ? `${ann.title} — ${ann.message}` : ann.message;
+    const { error } = await supabase
+      .from('site_meta')
+      .upsert({ key: 'announcement', value: text }, { onConflict: 'key' });
+    if (error) return `ডাটাবেসে সেভ হয়নি: ${error.message}`;
+    setAnnouncements([
+      { ...ann, id: 'site-announcement', createdAt: new Date().toISOString().slice(0, 10) },
     ]);
+    return null;
   };
 
-  const trackToolUsage = (toolName: string) => {
-    setToolUsageCounts((prev) => ({
-      ...prev,
-      [toolName]: (prev[toolName] || 0) + 1,
-    }));
-  };
+  const trackToolUsage = (toolName: string) =>
+    setToolUsageCounts((prev) => ({ ...prev, [toolName]: (prev[toolName] || 0) + 1 }));
 
   const toggleFavouriteTool = (toolId: string) => {
     if (!user) return;
@@ -270,10 +560,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         country,
         setCountry,
         user,
-        login,
+        authLoading,
+        signIn,
+        signUp,
+        signInWithGoogle,
+        resetPassword,
         logout,
         updateProfile,
-        setPlan,
         scholarships,
         addScholarship,
         savedScholarshipIds,
@@ -287,6 +580,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addAssignment,
         toggleAssignment,
         posts,
+        postsLoading,
         addPost,
         reportPost,
         deletePost,

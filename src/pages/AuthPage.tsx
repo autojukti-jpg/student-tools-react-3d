@@ -1,191 +1,277 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, Lock, ShieldCheck, UserCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { UserRole } from '../types';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
 
 export const AuthPage: React.FC = () => {
-  const { user, login, logout, setPlan } = useApp();
-  const [email, setEmail] = useState('student@autojukti.com');
-  const [name, setName] = useState('Student Member');
+  const {
+    user,
+    authLoading,
+    signIn,
+    signUp,
+    signInWithGoogle,
+    resetPassword,
+    logout,
+    updateProfile,
+  } = useApp();
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<UserRole>('student');
-  const [resetSent, setResetSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+  const [editName, setEditName] = useState('');
+  const [editUniversity, setEditUniversity] = useState('');
+  const [editMajor, setEditMajor] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim() || !name.trim()) return;
-    login(email.trim(), name.trim(), role);
+    if (busy) return;
+    setBusy(true);
+    setMessage('');
+    const err =
+      mode === 'login'
+        ? await signIn(email, password)
+        : await signUp(name, email, password);
+    setBusy(false);
+    if (err) setMessage(err);
   };
+
+  const handleGoogle = async () => {
+    setMessage('');
+    const err = await signInWithGoogle();
+    if (err) setMessage(err);
+  };
+
+  const handleReset = async () => {
+    if (!email.trim()) {
+      setMessage('আগে ইমেইলটা লেখো, তারপর reset-এ ক্লিক করো।');
+      return;
+    }
+    setMessage((await resetPassword(email)) || '');
+  };
+
+  const inputCls =
+    'w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2.5 text-xs text-horizon-text';
 
   return (
     <PageTransition>
       <SEO
-        title="Account, Auth & Plans"
-        description="Sign in with email/password or Google, manage your student role, and compare Free vs Premium membership plans."
+        title="Account, Login & Plans"
+        description="Sign in with email/password or Google using your Student Tools account, and see your Free or Premium plan."
         path="/auth"
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="grid gap-8 lg:grid-cols-2">
-          {/* Authentication Card */}
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card sm:p-8">
             <h1 className="font-display text-2xl font-bold text-horizon-text">
-              {user ? 'Account & Role Session' : 'Sign In to Student Tools'}
+              {user ? 'তোমার অ্যাকাউন্ট' : mode === 'login' ? 'লগইন করো' : 'অ্যাকাউন্ট খোলো'}
             </h1>
             <p className="mt-1 text-xs text-horizon-subtext">
-              Role-based access (Student, Moderator, Admin) ready for Firebase / Supabase Auth.
+              student.autojukti.com-এর একই অ্যাকাউন্ট দিয়ে লগইন হবে — saved
+              scholarship, GPA, assignment সব অ্যাকাউন্টে সেভ থাকবে।
             </p>
 
-            {user ? (
+            {authLoading ? (
+              <p className="mt-6 text-xs text-horizon-subtext">লগইন অবস্থা দেখা হচ্ছে…</p>
+            ) : user ? (
               <div className="mt-6 space-y-4">
                 <div className="rounded-xl bg-horizon-muted p-4 text-xs">
                   <p className="font-semibold text-horizon-text">{user.name}</p>
                   <p className="text-horizon-subtext">{user.email}</p>
                   <p className="mt-1 inline-flex items-center gap-1 font-semibold uppercase text-horizon-primary">
-                    <ShieldCheck className="h-3.5 w-3.5" /> Role: {user.role}
+                    <ShieldCheck className="h-3.5 w-3.5" /> {user.role} •{' '}
+                    {user.plan === 'premium' ? 'Premium (Paid)' : 'Free'} plan
                   </p>
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {(['student', 'moderator', 'admin'] as UserRole[]).map((r) => (
-                    <button
-                      key={r}
-                      type="button"
-                      onClick={() => login(user.email, user.name, r)}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize ${
-                        user.role === r
-                          ? 'bg-horizon-primary text-white'
-                          : 'bg-horizon-muted text-horizon-text'
-                      }`}
-                    >
-                      Switch to {r}
-                    </button>
-                  ))}
+                <div className="space-y-3">
+                  <input
+                    type="text"
+                    value={editName}
+                    onChange={(e) => setEditName(e.target.value)}
+                    placeholder={`নাম (${user.name})`}
+                    className={inputCls}
+                  />
+                  <input
+                    type="text"
+                    value={editUniversity}
+                    onChange={(e) => setEditUniversity(e.target.value)}
+                    placeholder={`University / College${user.university ? ` (${user.university})` : ''}`}
+                    className={inputCls}
+                  />
+                  <input
+                    type="text"
+                    value={editMajor}
+                    onChange={(e) => setEditMajor(e.target.value)}
+                    placeholder={`Subject / Major${user.major ? ` (${user.major})` : ''}`}
+                    className={inputCls}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateProfile({
+                        ...(editName.trim() ? { name: editName.trim() } : {}),
+                        ...(editUniversity.trim()
+                          ? { university: editUniversity.trim() }
+                          : {}),
+                        ...(editMajor.trim() ? { major: editMajor.trim() } : {}),
+                      });
+                      setMessage('প্রোফাইল সেভ হয়েছে।');
+                    }}
+                    className="rounded-xl bg-horizon-primary px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                  >
+                    প্রোফাইল সেভ করো
+                  </button>
+                  {message && <p className="text-xs text-horizon-emerald">{message}</p>}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={logout}
-                  className="rounded-xl border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10"
-                >
-                  Secure Logout
-                </button>
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    to="/dashboard"
+                    className="rounded-xl bg-horizon-muted px-4 py-2 text-xs font-semibold text-horizon-text"
+                  >
+                    Dashboard
+                  </Link>
+                  {user.role === 'admin' && (
+                    <Link
+                      to="/admin"
+                      className="rounded-xl bg-horizon-muted px-4 py-2 text-xs font-semibold text-horizon-text"
+                    >
+                      Admin
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => void logout()}
+                    className="rounded-xl border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10"
+                  >
+                    লগআউট
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="mt-6 space-y-3">
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Full Name"
-                  className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2.5 text-xs text-horizon-text"
-                />
+                {mode === 'signup' && (
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="তোমার নাম"
+                    required
+                    autoComplete="name"
+                    className={inputCls}
+                  />
+                )}
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Email address"
-                  className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2.5 text-xs text-horizon-text"
+                  placeholder="ইমেইল"
+                  required
+                  autoComplete="email"
+                  className={inputCls}
                 />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Password"
-                  className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2.5 text-xs text-horizon-text"
+                  placeholder={
+                    mode === 'signup'
+                      ? 'পাসওয়ার্ড (অন্তত ১০ অক্ষর, অক্ষর + সংখ্যা)'
+                      : 'পাসওয়ার্ড'
+                  }
+                  required
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  className={inputCls}
                 />
-                <select
-                  value={role}
-                  onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2.5 text-xs text-horizon-text"
-                >
-                  <option value="student">Role: Student</option>
-                  <option value="moderator">Role: Moderator</option>
-                  <option value="admin">Role: Admin</option>
-                </select>
                 <button
                   type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-horizon-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
+                  disabled={busy}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-horizon-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                 >
-                  <Lock className="h-3.5 w-3.5" /> Sign In with Email
+                  <Lock className="h-3.5 w-3.5" />
+                  {busy
+                    ? 'একটু অপেক্ষা করো…'
+                    : mode === 'login'
+                      ? 'ইমেইল দিয়ে লগইন'
+                      : 'অ্যাকাউন্ট খোলো'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => login('google-user@autojukti.com', 'Google Student', 'student')}
+                  onClick={() => void handleGoogle()}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-horizon-border bg-horizon-muted px-4 py-2.5 text-xs font-semibold text-horizon-text hover:border-horizon-primary"
                 >
-                  <UserCheck className="h-3.5 w-3.5" /> Continue with Google Sign-In
+                  <UserCheck className="h-3.5 w-3.5" /> Google দিয়ে লগইন
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setResetSent(true)}
-                  className="text-xs font-medium text-horizon-primary hover:underline"
-                >
-                  Forgot password? Send reset link
-                </button>
-                {resetSent && (
-                  <p className="text-xs text-horizon-emerald">
-                    Password reset flow ready for your connected Auth provider.
-                  </p>
-                )}
+                {message && <p className="text-xs text-horizon-primary">{message}</p>}
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode(mode === 'login' ? 'signup' : 'login');
+                      setMessage('');
+                    }}
+                    className="text-xs font-medium text-horizon-primary hover:underline"
+                  >
+                    {mode === 'login'
+                      ? 'অ্যাকাউন্ট নেই? অ্যাকাউন্ট খোলো'
+                      : 'অ্যাকাউন্ট আছে? লগইন করো'}
+                  </button>
+                  {mode === 'login' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleReset()}
+                      className="text-xs font-medium text-horizon-primary hover:underline"
+                    >
+                      পাসওয়ার্ড ভুলে গেছো?
+                    </button>
+                  )}
+                </div>
               </form>
             )}
           </div>
 
-          {/* Subscription-Ready Architecture (No fake payments) */}
           <div className="space-y-4">
             <h2 className="font-display text-2xl font-bold text-horizon-text">
-              Membership Architecture
+              Free ও Premium
             </h2>
             <p className="text-xs text-horizon-subtext">
-              Subscription-ready Free & Premium tiers (billing gateway intentionally inactive until live Stripe/SSLCommerz setup).
+              Plan ডাটাবেস থেকে আসে — Premium শুধু Paid অ্যাকাউন্টে চালু হয়।
+              Payment এখনো live না, তাই এখান থেকে টাকা নেওয়া হয় না।
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-                <h3 className="font-display text-lg font-bold text-horizon-text">Free Plan</h3>
+                <h3 className="font-display text-lg font-bold text-horizon-text">Free</h3>
                 <ul className="mt-3 space-y-2 text-xs text-horizon-subtext">
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Basic GPA & Cost Calculators</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Limited AI Study Assistance</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Basic CV Templates</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Public Learning Resources</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> GPA / CGPA ও cost calculator</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Scholarship ও job portal</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> CV builder + PDF</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Community ও বইয়ের resource</li>
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => setPlan('free')}
-                  className={`mt-5 w-full rounded-xl px-3 py-2 text-xs font-semibold ${
-                    user?.plan === 'free'
-                      ? 'bg-horizon-emerald text-white'
-                      : 'bg-horizon-muted text-horizon-text'
-                  }`}
-                >
-                  {user?.plan === 'free' ? 'Current Plan' : 'Select Free'}
-                </button>
+                <p className="mt-5 rounded-xl bg-horizon-muted px-3 py-2 text-center text-xs font-semibold text-horizon-text">
+                  {user && user.plan === 'free' ? 'তোমার বর্তমান plan' : 'সবার জন্য ফ্রি'}
+                </p>
               </div>
 
               <div className="rounded-2xl border-2 border-horizon-primary bg-horizon-surface p-5 shadow-card">
                 <h3 className="font-display text-lg font-bold text-horizon-primary">
-                  Premium Plan
+                  Premium
                 </h3>
                 <ul className="mt-3 space-y-2 text-xs text-horizon-subtext">
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> Advanced AI Study Tools</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> Extended PDF Processing</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> Advanced ATS CV Templates</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> Personalized Study Planning & Analytics</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> AI Study Assistant</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> মূল সাইটের Paid সুবিধা</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> একই অ্যাকাউন্টে সব জায়গায়</li>
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => setPlan('premium')}
-                  className={`mt-5 w-full rounded-xl px-3 py-2 text-xs font-semibold ${
-                    user?.plan === 'premium'
-                      ? 'bg-horizon-primary text-white'
-                      : 'bg-horizon-primary/10 text-horizon-primary'
-                  }`}
-                >
-                  {user?.plan === 'premium' ? 'Active Tier (Preview)' : 'Preview Premium Tier'}
-                </button>
+                <p className="mt-5 rounded-xl bg-horizon-primary/10 px-3 py-2 text-center text-xs font-semibold text-horizon-primary">
+                  {user?.plan === 'premium'
+                    ? 'তোমার Premium চালু আছে'
+                    : 'Payment চালু হলে এখানে আসবে — এখন টাকা পাঠিও না'}
+                </p>
               </div>
             </div>
           </div>

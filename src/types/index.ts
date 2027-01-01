@@ -15,6 +15,7 @@ export interface UserProfile {
   major?: string;
   learningGoals: string[];
   favouriteTools: string[];
+  photoUrl?: string;
 }
 
 export interface Scholarship {
@@ -64,9 +65,10 @@ export interface AssignmentTask {
 
 export interface CommunityPost {
   id: string;
+  userId?: string;
   author: string;
   group: string;
-  groupType: 'Country' | 'University' | 'Subject' | 'Study Partner';
+  groupType: string;
   title: string;
   content: string;
   createdAt: string;

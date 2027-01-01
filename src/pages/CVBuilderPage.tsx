@@ -1,26 +1,58 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { supabase } from '../lib/supabase';
 import { CheckCircle2, Printer } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
 
 export const CVBuilderPage: React.FC = () => {
-  const { trackToolUsage } = useApp();
+  const { trackToolUsage, user } = useApp();
+  const [saveStatus, setSaveStatus] = useState('');
+  const [saving, setSaving] = useState(false);
   const [template, setTemplate] = useState<'International ATS' | 'Bangladesh Academic'>('International ATS');
-  const [fullName, setFullName] = useState('Arafat Hossain');
-  const [email, setEmail] = useState('arafat@example.com');
-  const [location, setLocation] = useState('Dhaka, Bangladesh');
-  const [summary, setSummary] = useState(
-    'Final-year Computer Science student with strong foundations in algorithms, full-stack web development, and academic research.'
-  );
-  const [education, setEducation] = useState(
-    'B.Sc. in Computer Science & Engineering — CGPA 3.82/4.00 (Expected 2027)'
-  );
-  const [experience, setExperience] = useState(
-    'Software Engineering Intern — Built responsive React dashboards and improved API latency by 25%.'
-  );
-  const [skills, setSkills] = useState('TypeScript, React, Python, SQL, Git, Academic Writing');
-  const [targetRole, setTargetRole] = useState('Software Engineering Intern / Masters Applicant');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [location, setLocation] = useState('');
+  const [summary, setSummary] = useState('');
+  const [education, setEducation] = useState('');
+  const [experience, setExperience] = useState('');
+  const [skills, setSkills] = useState('');
+  const [targetRole, setTargetRole] = useState('');
+
+  useEffect(() => {
+    if (user) {
+      setFullName((v) => v || user.name);
+      setEmail((v) => v || user.email);
+    }
+  }, [user]);
+
+  const saveToAccount = async () => {
+    if (!fullName.trim()) {
+      setSaveStatus('আগে নামটা লেখো।');
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase.from('cv_submissions').insert({
+      user_id: user?.id ?? null,
+      email: email || user?.email || null,
+      name: fullName.trim(),
+      phone: '',
+      education,
+      skills,
+      category: template,
+      jobs_text: '',
+    });
+    setSaving(false);
+    setSaveStatus(
+      error
+        ? `সেভ হয়নি: ${error.message}`
+        : user
+          ? 'CV তোমার অ্যাকাউন্টে সেভ হয়েছে।'
+          : 'CV সেভ হয়েছে। অ্যাকাউন্টে রাখতে লগইন করে আবার সেভ করো।'
+    );
+    if (!error) trackToolUsage('CV Builder Save');
+  };
 
   const suggestions = [
     summary.length < 60 ? 'Expand your summary to 2–3 concise sentences with measurable focus.' : null,
@@ -59,6 +91,14 @@ export const CVBuilderPage: React.FC = () => {
             </select>
             <button
               type="button"
+              disabled={saving}
+              onClick={() => void saveToAccount()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-horizon-border bg-horizon-surface px-4 py-2 text-xs font-semibold text-horizon-text hover:border-horizon-primary disabled:opacity-60"
+            >
+              {saving ? 'সেভ হচ্ছে…' : 'অ্যাকাউন্টে সেভ করো'}
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 trackToolUsage('CV Builder PDF Export');
                 window.print();
@@ -70,6 +110,16 @@ export const CVBuilderPage: React.FC = () => {
           </div>
         </div>
 
+        {saveStatus && (
+          <p className="no-print mt-3 text-xs text-horizon-primary">
+            {saveStatus}{' '}
+            {!user && (
+              <Link to="/auth" className="font-semibold hover:underline">
+                লগইন করো
+              </Link>
+            )}
+          </p>
+        )}
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
           {/* Editor */}
           <div className="no-print space-y-4 rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card lg:col-span-5">

@@ -20,6 +20,7 @@ export const DashboardPage: React.FC = () => {
     toggleAssignment,
     updateProfile,
     toggleFavouriteTool,
+    authLoading,
   } = useApp();
 
   const [newTaskTitle, setNewTaskTitle] = useState('');
@@ -58,6 +59,17 @@ export const DashboardPage: React.FC = () => {
             </Link>
           }
         />
+
+        {!authLoading && !user && (
+          <div className="mb-4 rounded-2xl border border-horizon-primary/40 bg-horizon-primary/10 p-4 text-xs text-horizon-text">
+            তুমি এখন guest হিসেবে দেখছো — saved scholarship, GPA আর assignment শুধু এই
+            browser-এ আছে।{' '}
+            <Link to="/auth" className="font-semibold text-horizon-primary hover:underline">
+              লগইন করলে
+            </Link>{' '}
+            সব অ্যাকাউন্টে সেভ হয়ে অন্য device-এও পাবে।
+          </div>
+        )}
 
         {/* Real Metrics Summary */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

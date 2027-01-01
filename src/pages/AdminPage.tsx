@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { supabase } from '../lib/supabase';
 import { Link } from 'react-router-dom';
 import { Megaphone, ShieldCheck, Trash2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -8,12 +9,9 @@ import { PageTransition } from '../components/MotionPrimitives';
 export const AdminPage: React.FC = () => {
   const {
     user,
-    scholarships,
     addScholarship,
-    jobs,
     posts,
     deletePost,
-    announcements,
     addAnnouncement,
     toolUsageCounts,
   } = useApp();
@@ -23,6 +21,28 @@ export const AdminPage: React.FC = () => {
   const [schTitle, setSchTitle] = useState('');
   const [schProvider, setSchProvider] = useState('');
   const [schUrl, setSchUrl] = useState('');
+  const [notice, setNotice] = useState('');
+  const [dbCounts, setDbCounts] = useState<Record<string, number | null>>({});
+
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    let alive = true;
+    (async () => {
+      const tables = ['profiles', 'community_questions', 'community_answers', 'cv_submissions', 'content_items'];
+      const entries = await Promise.all(
+        tables.map(async (t) => {
+          const { count, error } = await supabase
+            .from(t)
+            .select('*', { count: 'exact', head: true });
+          return [t, error ? null : count] as const;
+        })
+      );
+      if (alive) setDbCounts(Object.fromEntries(entries));
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [user?.role]);
 
   if (user?.role !== 'admin') {
     return (
@@ -33,13 +53,14 @@ export const AdminPage: React.FC = () => {
             Admin Access Required
           </h1>
           <p className="mt-2 text-sm text-horizon-subtext">
-            Switch your role to <strong>Admin</strong> on the Account page to inspect the Admin Dashboard.
+            শুধু Admin অ্যাকাউন্ট (autojukti@gmail.com) দিয়ে লগইন করলেই এই পেজ খুলবে।
+            Role ডাটাবেস থেকে আসে — browser থেকে বদলানো যায় না।
           </p>
           <Link
             to="/auth"
             className="mt-5 inline-block rounded-xl bg-horizon-primary px-5 py-2.5 text-xs font-semibold text-white"
           >
-            Go to Account & Role Switcher
+            লগইন পেজে যাও
           </Link>
         </div>
       </PageTransition>
@@ -63,29 +84,30 @@ export const AdminPage: React.FC = () => {
         <p className="mt-1 text-sm text-horizon-subtext">
           Displays live application state only — zero fabricated user or traffic statistics.
         </p>
+        {notice && <p className="mt-2 text-xs font-medium text-horizon-primary">{notice}</p>}
 
         {/* Real State Metrics */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Active Scholarships in DB</p>
+            <p className="text-xs text-horizon-subtext">মোট user (profiles table)</p>
             <p className="mt-1 font-mono text-2xl font-bold text-horizon-primary">
-              {scholarships.length}
+              {dbCounts.profiles ?? '—'}
             </p>
           </div>
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Career Portals Listed</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-horizon-emerald">{jobs.length}</p>
+            <p className="text-xs text-horizon-subtext">Community প্রশ্ন / উত্তর</p>
+            <p className="mt-1 font-mono text-2xl font-bold text-horizon-emerald">{dbCounts.community_questions ?? '—'} / {dbCounts.community_answers ?? '—'}</p>
           </div>
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Community Posts (Flagged)</p>
+            <p className="text-xs text-horizon-subtext">CV জমা (cv_submissions)</p>
             <p className="mt-1 font-mono text-2xl font-bold text-amber-600">
-              {posts.length} ({reportedPosts.length})
+              {dbCounts.cv_submissions ?? '—'}
             </p>
           </div>
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Active Announcements</p>
+            <p className="text-xs text-horizon-subtext">Content item (jobs/scholarship)</p>
             <p className="mt-1 font-mono text-2xl font-bold text-horizon-indigo">
-              {announcements.length}
+              {dbCounts.content_items ?? '—'}
             </p>
           </div>
         </div>
@@ -136,15 +158,18 @@ export const AdminPage: React.FC = () => {
               />
               <button
                 type="button"
-                onClick={() => {
-                  if (!annTitle.trim() || !annMsg.trim()) return;
-                  addAnnouncement({
+                onClick={async () => {
+                  if (!annMsg.trim()) return;
+                  const err = await addAnnouncement({
                     title: annTitle.trim(),
                     message: annMsg.trim(),
                     audience: 'All',
                   });
-                  setAnnTitle('');
-                  setAnnMsg('');
+                  setNotice(err || 'Announcement ডাটাবেসে সেভ হয়েছে — মূল সাইটেও দেখাবে।');
+                  if (!err) {
+                    setAnnTitle('');
+                    setAnnMsg('');
+                  }
                 }}
                 className="rounded-xl bg-horizon-primary px-4 py-2 text-xs font-semibold text-white"
               >
@@ -182,9 +207,9 @@ export const AdminPage: React.FC = () => {
               />
               <button
                 type="button"
-                onClick={() => {
+                onClick={async () => {
                   if (!schTitle.trim() || !schUrl.trim()) return;
-                  addScholarship({
+                  const err = await addScholarship({
                     id: `sch-${Date.now()}`,
                     title: schTitle.trim(),
                     provider: schProvider.trim() || 'Official Institution',
@@ -193,13 +218,16 @@ export const AdminPage: React.FC = () => {
                     fundingType: 'Fully Funded',
                     subjects: ['All Subjects'],
                     deadline: 'Check Official Portal',
-                    eligibilitySummary: 'Verified by Admin',
+                    eligibilitySummary: 'Admin যোগ করেছে — official portal-এ যাচাই করে নাও',
                     minGpa: 3.0,
                     officialUrl: schUrl.trim(),
                   });
-                  setSchTitle('');
-                  setSchProvider('');
-                  setSchUrl('');
+                  setNotice(err || 'Scholarship ডাটাবেসে সেভ হয়েছে।');
+                  if (!err) {
+                    setSchTitle('');
+                    setSchProvider('');
+                    setSchUrl('');
+                  }
                 }}
                 className="rounded-xl bg-horizon-emerald px-4 py-2 text-xs font-semibold text-white"
               >
@@ -229,7 +257,7 @@ export const AdminPage: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => deletePost(p.id)}
+                    onClick={async () => setNotice((await deletePost(p.id)) || 'পোস্ট মোছা হয়েছে।')}
                     className="inline-flex items-center gap-1 rounded-lg bg-red-500 px-3 py-1.5 font-semibold text-white"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Remove
