@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookMarked, BookOpen, Check, Copy, ExternalLink, Library, Search, Trash2 } from 'lucide-react';
+import { BookMarked, BookOpen, Check, Copy, Download, ExternalLink, Library, Search, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
@@ -57,6 +57,19 @@ export const BooksAndResearchPage: React.FC = () => {
   const [cTitle, setCTitle] = useState('Pride and Prejudice');
   const [cSource, setCSource] = useState('Project Gutenberg');
   const [refs, setRefs] = useState<string[]>([]);
+  const [reading, setReading] = useState<Book | null>(null);
+  const [readText, setReadText] = useState('');
+  const [readError, setReadError] = useState('');
+  const [fontSize, setFontSize] = useState(17);
+  const openReader = async (b: Book) => {
+    setReading(b); setReadText(''); setReadError('');
+    trackToolUsage('Book Read Here');
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}books/${b.id}.txt`);
+      if (!res.ok) throw new Error('bad');
+      setReadText(await res.text());
+    } catch { setReadError('Could not load this book. Please try again.'); }
+  };
 
   useEffect(() => { localStorage.setItem(LS_KEY, JSON.stringify(mine)); }, [mine]);
   const visible = useMemo(() => BOOKS.filter((b) =>
@@ -90,10 +103,24 @@ export const BooksAndResearchPage: React.FC = () => {
         </div>
       )}
       <div className="mt-3 flex gap-2">
-        <a href={b.url} target="_blank" rel="noopener noreferrer" onClick={() => trackToolUsage('Book Read')}
-          className="ai-gradient-bg inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-violet-500/30">
-          <BookOpen className="h-4 w-4" /> Read Free <ExternalLink className="h-3 w-3" />
-        </a>
+        {b.source === 'Project Gutenberg' ? (
+          <>
+            <button type="button" onClick={() => openReader(b)}
+              className="ai-gradient-bg inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-violet-500/30">
+              <BookOpen className="h-4 w-4" /> Read Here
+            </button>
+            <a href={`${import.meta.env.BASE_URL}books/${b.id}.txt`} download={`${b.title}.txt`}
+              aria-label={`Download ${b.title}`}
+              className="inline-flex items-center gap-1 rounded-xl border border-horizon-border px-3 text-xs font-bold text-horizon-text">
+              <Download className="h-4 w-4" />
+            </a>
+          </>
+        ) : (
+          <a href={b.url} target="_blank" rel="noopener noreferrer" onClick={() => trackToolUsage('Book Read')}
+            className="ai-gradient-bg inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-violet-500/30">
+            <BookOpen className="h-4 w-4" /> Read / Download PDF <ExternalLink className="h-3 w-3" />
+          </a>
+        )}
         {b.id in mine ? (
           <button type="button" aria-label={`Remove ${b.title} from my library`}
             onClick={() => setMine((m) => { const n = { ...m }; delete n[b.id]; return n; })}
@@ -116,7 +143,7 @@ export const BooksAndResearchPage: React.FC = () => {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <h1 className="font-display text-3xl font-extrabold text-horizon-text">Free Books <span className="ai-gradient-text">Library</span></h1>
         <p className="mt-1 text-sm text-horizon-subtext">
-          {BOOKS.length} real free books — world classics and university textbooks from official sources. No payment, ever.
+          {BOOKS.length} real free books — world classics and university textbooks — classics open right here on this site. No payment, ever.
         </p>
         {notice && <p className="mt-3 rounded-xl bg-violet-500/10 p-3 text-xs font-semibold text-violet-700 dark:text-violet-300">{notice}</p>}
 
@@ -207,6 +234,42 @@ export const BooksAndResearchPage: React.FC = () => {
           </div>
         )}
       </div>
+
+      {reading && (
+        <div className="fixed inset-0 z-50 flex flex-col bg-horizon-bg">
+          <div className="flex items-center justify-between gap-2 border-b border-horizon-border bg-horizon-surface px-4 py-3">
+            <div className="min-w-0">
+              <p className="truncate font-display text-sm font-bold text-horizon-text">{reading.emoji} {reading.title}</p>
+              <p className="text-[11px] text-horizon-subtext">{reading.author} • {reading.year} • Project Gutenberg</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button type="button" aria-label="Smaller text" onClick={() => setFontSize((f) => Math.max(14, f - 1))}
+                className="rounded-lg border border-horizon-border px-2.5 py-1.5 text-xs font-bold text-horizon-text">A-</button>
+              <button type="button" aria-label="Bigger text" onClick={() => setFontSize((f) => Math.min(24, f + 1))}
+                className="rounded-lg border border-horizon-border px-2.5 py-1.5 text-sm font-bold text-horizon-text">A+</button>
+              <a href={`${import.meta.env.BASE_URL}books/${reading.id}.txt`} download={`${reading.title}.txt`}
+                aria-label="Download this book"
+                className="rounded-lg border border-horizon-border px-2.5 py-1.5 text-horizon-text"><Download className="h-4 w-4" /></a>
+              <button type="button" aria-label="Close reader" onClick={() => setReading(null)}
+                className="rounded-lg bg-red-500/10 px-2.5 py-1.5 text-red-600"><X className="h-4 w-4" /></button>
+            </div>
+          </div>
+          <div className="flex-1 overflow-y-auto px-4 py-6"
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const pct = Math.round((el.scrollTop / Math.max(1, el.scrollHeight - el.clientHeight)) * 100);
+              setMine((m) => (reading.id in m ? { ...m, [reading.id]: Math.max(m[reading.id], Math.min(100, pct)) } : m));
+            }}>
+            <div className="mx-auto max-w-2xl">
+              {!readText && !readError && <p className="text-center text-sm text-horizon-subtext">Loading book…</p>}
+              {readError && <p className="text-center text-sm font-semibold text-red-600">{readError}</p>}
+              {readText && readText.split(/\n\s*\n/).slice(0, 4000).map((para, i) => (
+                <p key={i} className="mb-4 whitespace-pre-wrap leading-relaxed text-horizon-text" style={{ fontSize }}>{para.trim()}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </PageTransition>
   );
 };
