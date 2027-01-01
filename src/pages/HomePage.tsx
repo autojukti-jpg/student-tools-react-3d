@@ -24,6 +24,7 @@ import {
   StaggerItem,
 } from '../components/MotionPrimitives';
 import { Badge, Button, Card, PageContainer } from '../components/ui';
+import { AboutContact } from '../components/AboutContact';
 
 const HeroGlobe3D = lazy(() => import('../components/HeroGlobe3D'));
 
@@ -429,9 +430,9 @@ export const HomePage: React.FC = () => {
                   Built on Verified Sources — Zero Fake Data
                 </h2>
                 <p className="mt-1 max-w-2xl text-xs leading-relaxed text-horizon-body">
-                  Every scholarship, government job circular, textbook, and housing directory links
-                  directly to its official institutional portal. Cost-of-living figures are clearly
-                  labeled as planning estimates.
+                  Every scholarship, job portal and book links directly to its official source.
+                  Deadline windows are labeled as the usual annual cycle — always confirm exact
+                  dates on the official website.
                 </p>
               </div>
             </div>
@@ -440,6 +441,9 @@ export const HomePage: React.FC = () => {
             </Link>
           </div>
         </section>
+
+        {/* 8. About + Contact (bottom of homepage, not in top tabs) */}
+        <AboutContact />
       </PageContainer>
     </PageTransition>
   );

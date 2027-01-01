@@ -50,7 +50,8 @@ export const Footer: React.FC = () => {
             <li><Link to="/dashboard" className="hover:text-horizon-primary">Personalized Dashboard</Link></li>
             <li><Link to="/community" className="hover:text-horizon-primary">Student Community</Link></li>
             <li><Link to="/auth" className="hover:text-horizon-primary">Free & Premium Plans</Link></li>
-            <li><Link to="/admin" className="hover:text-horizon-primary">Admin & Analytics</Link></li>
+            <li><a href="/#about" className="hover:text-horizon-primary">About Us</a></li>
+            <li><a href="/#contact" className="hover:text-horizon-primary">Contact Us</a></li>
           </ul>
         </div>
       </div>
