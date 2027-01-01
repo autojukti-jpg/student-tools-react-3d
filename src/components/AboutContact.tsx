@@ -91,10 +91,10 @@ export const AboutContact: React.FC = () => {
           <Card className="p-5 sm:p-6">
             <div className="flex items-center gap-3">
               <img
-                src="https://blog.autojukti.com/logo.png"
+                src="https://autojukti.com/brand/logo-white.png"
                 alt="AutoJukti logo"
                 loading="lazy"
-                className="h-11 w-auto rounded-lg bg-white px-2 py-1"
+                className="h-11 w-auto rounded-lg bg-[#0b1226] px-2.5 py-1.5"
               />
               <h3 className="font-display text-base font-bold text-horizon-heading">Who built it?</h3>
             </div>
