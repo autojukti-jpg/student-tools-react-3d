@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Award, Bookmark, Briefcase, CalendarClock, CheckCircle2, Crown,
-  Download, GraduationCap, Megaphone, Plus, Sparkles, Star, Target, Trash2,
+  Download, GraduationCap, Plus, Sparkles, Star, Target, Trash2,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { COUNTRIES } from '../data/platformData';
@@ -35,7 +35,7 @@ export const DashboardPage: React.FC = () => {
     user, authLoading, country, setCountry, scholarships, savedScholarshipIds,
     toggleSaveScholarship, jobs, savedJobStatuses, updateJobStatus, gpaHistory,
     assignments, addAssignment, toggleAssignment, deleteAssignment, updateProfile,
-    toggleFavouriteTool, toolUsageCounts, announcements,
+    toggleFavouriteTool, toolUsageCounts,
   } = useApp();
 
   const [taskTitle, setTaskTitle] = useState('');
@@ -185,16 +185,6 @@ export const DashboardPage: React.FC = () => {
           </div>
         )}
 
-        {announcements.length > 0 && (
-          <div className="mt-4 flex items-start gap-3 rounded-2xl border border-horizon-border bg-horizon-surface p-4 shadow-card">
-            <Megaphone className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" />
-            <div>
-              <p className="text-sm font-bold text-horizon-text">{announcements[0].title}</p>
-              <p className="text-xs text-horizon-subtext">{announcements[0].message}</p>
-            </div>
-          </div>
-        )}
-
         {/* stats */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stat('Saved Scholarships', String(savedScholarships.length), 'Official portals you bookmarked', Bookmark)}
@@ -265,7 +255,7 @@ export const DashboardPage: React.FC = () => {
                   onClick={() => {
                     if (!taskTitle.trim() || !taskDate) return;
                     addAssignment({ title: taskTitle.trim(), course: taskCourse.trim(), dueDate: taskDate, type: taskType, completed: false });
-                    setTaskTitle(''); setTaskCourse('');
+                    setTaskTitle(''); setTaskCourse(''); setTaskDate('');
                   }}
                   className="shrink-0 rounded-xl bg-horizon-primary px-3 text-white"><Plus className="h-4 w-4" /></button>
               </div>
