@@ -72,6 +72,7 @@ export interface CommunityPost {
   content: string;
   createdAt: string;
   replies: number;
+  acceptedAnswerId?: string | null;
   reported?: boolean;
   reportReason?: string;
 }
@@ -102,5 +103,14 @@ export interface Announcement {
   title: string;
   message: string;
   audience: 'All' | 'International';
+  createdAt: string;
+}
+
+export interface CommunityAnswer {
+  id: string;
+  questionId: string;
+  userId?: string;
+  author: string;
+  body: string;
   createdAt: string;
 }

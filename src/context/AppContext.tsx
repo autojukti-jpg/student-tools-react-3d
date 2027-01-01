@@ -11,6 +11,7 @@ import { authRedirectUrl, supabase } from '../lib/supabase';
 import {
   Announcement,
   AssignmentTask,
+  CommunityAnswer,
   CommunityPost,
   CountryCode,
   GpaRecord,
@@ -73,6 +74,13 @@ interface AppContextValue {
   ) => Promise<string | null>;
   reportPost: (id: string, reason: string) => Promise<string | null>;
   deletePost: (id: string) => Promise<string | null>;
+  answers: CommunityAnswer[];
+  likeCounts: Record<string, number>;
+  myLikes: string[];
+  addAnswer: (questionId: string, body: string) => Promise<string | null>;
+  deleteAnswer: (id: string) => Promise<string | null>;
+  toggleLike: (targetType: 'question' | 'answer', targetId: string) => Promise<string | null>;
+  markBestAnswer: (questionId: string, answerId: string | null) => Promise<string | null>;
   announcements: Announcement[];
   addAnnouncement: (ann: Omit<Announcement, 'id' | 'createdAt'>) => Promise<string | null>;
   toolUsageCounts: Record<string, number>;
@@ -134,6 +142,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [postsLoading, setPostsLoading] = useState(true);
+  const [answers, setAnswers] = useState<CommunityAnswer[]>([]);
+  const [likeCounts, setLikeCounts] = useState<Record<string, number>>({});
+  const [myLikes, setMyLikes] = useState<string[]>([]);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [toolUsageCounts, setToolUsageCounts] = useState<Record<string, number>>(() =>
     readLocal('st_tool_usage', {})
@@ -313,7 +324,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const [{ data: qs }, { data: meta }] = await Promise.all([
         supabase
           .from('community_questions')
-          .select('id,user_id,author_name,category,title,body,created_at')
+          .select('id,user_id,author_name,category,title,body,accepted_answer_id,created_at')
           .order('created_at', { ascending: false })
           .limit(100),
         supabase.from('site_meta').select('value').eq('key', 'announcement').maybeSingle(),
@@ -324,14 +335,30 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (list.length) {
         const { data: ans } = await supabase
           .from('community_answers')
-          .select('question_id')
-          .in(
-            'question_id',
-            list.map((q) => q.id)
-          )
-          .limit(2000);
-        for (const a of (ans || []) as Array<{ question_id: string }>)
-          replyCounts[a.question_id] = (replyCounts[a.question_id] || 0) + 1;
+          .select('id,question_id,user_id,author_name,body,created_at')
+          .in('question_id', list.map((q) => q.id))
+          .order('created_at', { ascending: true })
+          .limit(1000);
+        const ansList = (ans || []) as Array<Record<string, string>>;
+        for (const a of ansList) replyCounts[a.question_id] = (replyCounts[a.question_id] || 0) + 1;
+        if (alive) setAnswers(ansList.map((a) => ({
+          id: a.id, questionId: a.question_id, userId: a.user_id,
+          author: a.author_name || 'Student', body: a.body,
+          createdAt: (a.created_at || '').slice(0, 10),
+        })));
+        const { data: likes } = await supabase
+          .from('community_likes')
+          .select('user_id,target_type,target_id')
+          .in('target_id', [...list.map((q) => q.id), ...ansList.map((a) => a.id)])
+          .limit(5000);
+        const counts: Record<string, number> = {};
+        const mine: string[] = [];
+        for (const l of (likes || []) as Array<Record<string, string>>) {
+          const key = `${l.target_type}:${l.target_id}`;
+          counts[key] = (counts[key] || 0) + 1;
+          mine.push(`${l.user_id}:${key}`);
+        }
+        if (alive) { setLikeCounts(counts); setMyLikes(mine); }
       }
       if (!alive) return;
       setPosts(
@@ -345,6 +372,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           content: q.body,
           createdAt: (q.created_at || '').slice(0, 10),
           replies: replyCounts[q.id] || 0,
+          acceptedAnswerId: q.accepted_answer_id || null,
         }))
       );
       setPostsLoading(false);
@@ -544,6 +572,56 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return null;
   };
 
+  const addAnswer = async (questionId: string, body: string) => {
+    if (!user) return 'Log in first to answer.';
+    const { data, error } = await supabase
+      .from('community_answers')
+      .insert({ question_id: questionId, user_id: user.id, author_name: user.name, author_photo: user.photoUrl || null, body })
+      .select('id,question_id,user_id,author_name,body,created_at')
+      .single();
+    if (error) return `Could not save the answer: ${error.message}`;
+    setAnswers((prev) => [...prev, {
+      id: data.id, questionId: data.question_id, userId: data.user_id,
+      author: data.author_name || user.name, body: data.body,
+      createdAt: (data.created_at || '').slice(0, 10),
+    }]);
+    setPosts((prev) => prev.map((p) => p.id === questionId ? { ...p, replies: p.replies + 1 } : p));
+    return null;
+  };
+
+  const deleteAnswer = async (id: string) => {
+    const { error } = await supabase.from('community_answers').delete().eq('id', id);
+    if (error) return `Could not delete: ${error.message}`;
+    setAnswers((prev) => prev.filter((a) => a.id !== id));
+    return null;
+  };
+
+  const toggleLike = async (targetType: 'question' | 'answer', targetId: string) => {
+    if (!user) return 'Log in first to like.';
+    const key = `${targetType}:${targetId}`;
+    const mineKey = `${user.id}:${key}`;
+    const liked = myLikes.includes(mineKey);
+    setMyLikes((prev) => liked ? prev.filter((x) => x !== mineKey) : [...prev, mineKey]);
+    setLikeCounts((prev) => ({ ...prev, [key]: Math.max(0, (prev[key] || 0) + (liked ? -1 : 1)) }));
+    const { error } = liked
+      ? await supabase.from('community_likes').delete()
+          .eq('user_id', user.id).eq('target_type', targetType).eq('target_id', targetId)
+      : await supabase.from('community_likes')
+          .insert({ user_id: user.id, target_type: targetType, target_id: targetId });
+    if (error) return 'Like could not be saved.';
+    return null;
+  };
+
+  const markBestAnswer = async (questionId: string, answerId: string | null) => {
+    const { error } = await supabase
+      .from('community_questions')
+      .update({ accepted_answer_id: answerId, updated_at: new Date().toISOString() })
+      .eq('id', questionId);
+    if (error) return `Could not mark best answer: ${error.message}`;
+    setPosts((prev) => prev.map((p) => p.id === questionId ? { ...p, acceptedAnswerId: answerId } : p));
+    return null;
+  };
+
   const addAnnouncement = async (ann: Omit<Announcement, 'id' | 'createdAt'>) => {
     if (user?.role !== 'admin') return 'Only the Admin can publish announcements.';
     const text = ann.title ? `${ann.title} — ${ann.message}` : ann.message;
@@ -607,6 +685,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         addPost,
         reportPost,
         deletePost,
+    answers,
+    likeCounts,
+    myLikes,
+    addAnswer,
+    deleteAnswer,
+    toggleLike,
+    markBestAnswer,
         announcements,
         addAnnouncement,
         toolUsageCounts,
