@@ -23,7 +23,7 @@ export const App: React.FC = () => {
     <HelmetProvider>
       <MotionConfig reducedMotion="user">
         <AppProvider>
-          <BrowserRouter>
+          <BrowserRouter basename={import.meta.env.BASE_URL}>
             <div className="flex min-h-screen flex-col bg-horizon-bg text-horizon-text">
               <Navbar />
               <main className="flex-1">
