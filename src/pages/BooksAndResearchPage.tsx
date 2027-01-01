@@ -263,9 +263,16 @@ export const BooksAndResearchPage: React.FC = () => {
             <div className="mx-auto max-w-2xl">
               {!readText && !readError && <p className="text-center text-sm text-horizon-subtext">Loading book…</p>}
               {readError && <p className="text-center text-sm font-semibold text-red-600">{readError}</p>}
-              {readText && readText.split(/\n\s*\n/).slice(0, 4000).map((para, i) => (
-                <p key={i} className="mb-4 whitespace-pre-wrap leading-relaxed text-horizon-text" style={{ fontSize }}>{para.trim()}</p>
-              ))}
+              {readText && readText
+                .replace(/\[Illustration[^\]]*\]/gs, '')
+                .split(/\n\s*\n/).slice(0, 4000).map((para, i) => {
+                  const t = para.replace(/\s+/g, ' ').trim();
+                  if (!t) return null;
+                  const isChapter = /^(chapter|letter|part|book|section|canto)\s+([0-9]+|[ivxlc]+)\.?$/i.test(t) || /^[A-Z][A-Z .,'-]{4,60}$/.test(t);
+                  return isChapter
+                    ? <h3 key={i} className="mb-4 mt-8 text-center font-display font-extrabold text-horizon-text" style={{ fontSize: fontSize + 5 }}>{t}</h3>
+                    : <p key={i} className="mb-4 leading-relaxed text-horizon-text" style={{ fontSize }}>{t}</p>;
+                })}
             </div>
           </div>
         </div>
