@@ -69,8 +69,9 @@ body {
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
-    padding: 0 !important;
   }
+  .cv-preview-zoom { transform: none !important; }
+  @page { size: A4; margin: 10mm; }
 }
 
 /* ===== Design upgrade (1 Jan 2027): AI color grading + animation =====
