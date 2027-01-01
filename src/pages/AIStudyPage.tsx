@@ -117,8 +117,12 @@ export const AIStudyPage: React.FC = () => {
       window.clearTimeout(timer);
       if (!res.ok) throw new Error('bad');
       const j = await res.json();
-      const a = typeof j === 'string' ? JSON.parse(j) : j.answer || j;
-      const text = [a.title, a.markdown || a.text || a.solution].filter(Boolean).join('\n\n');
+      let a: any = typeof j === 'string' ? j : j.answer ?? j;
+      if (typeof a === 'string') {
+        try { a = JSON.parse(a); } catch { a = { markdown: a }; }
+      }
+      const text = typeof a === 'string' ? a
+        : [a.title, a.markdown || a.text || a.solution || a.answer].filter(Boolean).join('\n\n');
       if (!text) throw new Error('shape');
       setOutput(text);
       setHistory((h) => [{ id: `ai-${Date.now()}`, mode, subject, level, input: inputText.slice(0, 300), output: text, at: new Date().toLocaleString() }, ...h].slice(0, 20));
