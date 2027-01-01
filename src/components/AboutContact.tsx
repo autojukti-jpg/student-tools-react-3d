@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, Linkedin, Mail, MessageCircle, Send, Youtube } from 'lucide-react';
+import { Linkedin, Send } from 'lucide-react';
 import { LOGO_DATA_URI } from '../assets/logoData';
 import { Badge, Button, Card } from './ui';
 
@@ -14,11 +14,11 @@ import { Badge, Button, Card } from './ui';
  */
 
 const TEAM = [
-  { name: 'Md Shahriar Hossain Emon', role: 'Co-founder & CEO' },
-  { name: 'Md Azizul Haq', role: 'Co-founder & CTO' },
-  { name: 'Piyas Roy', role: 'Co-founder & CMO' },
-  { name: 'Md Mridul Ahamed', role: 'Co-founder & COO' },
-  { name: 'Md Jahidul Islam', role: 'Co-founder & CFO' },
+  { name: 'Md Shahriar Hossain Emon', role: 'Co-founder & CEO', photo: 'https://blog.autojukti.com/team/emon.jpg' },
+  { name: 'Md Azizul Haq', role: 'Co-founder & CTO', photo: 'https://blog.autojukti.com/team/azizul-haq.jpg' },
+  { name: 'Piyas Roy', role: 'Co-founder & CMO', photo: 'https://blog.autojukti.com/team/piyas-roy.jpg' },
+  { name: 'Md Mridul Ahamed', role: 'Co-founder & COO', photo: 'https://blog.autojukti.com/team/mridul-ahmed.jpg' },
+  { name: 'Md Jahidul Islam', role: 'Co-founder & CFO', photo: 'https://blog.autojukti.com/team/jahidul-islam.jpg' },
 ];
 
 const SERVICES = [
@@ -29,23 +29,15 @@ const SERVICES = [
   'Email Automation',
 ];
 
+// Real brand logos for each app (Simple Icons CDN), brand-colour tiles.
 const CHANNELS = [
-  { label: 'Email', value: 'autojukti@gmail.com', href: 'mailto:autojukti@gmail.com', icon: Mail },
-  { label: 'Messenger', value: 'm.me/atuojukt', href: 'https://m.me/atuojukt', icon: MessageCircle },
-  { label: 'Facebook', value: 'facebook.com/atuojukt', href: 'https://facebook.com/atuojukt', icon: Facebook },
-  { label: 'YouTube', value: '@AutoJukti', href: 'https://www.youtube.com/@AutoJukti', icon: Youtube },
-  { label: 'LinkedIn', value: 'AutoJukti', href: 'https://www.linkedin.com/company/autojukti', icon: Linkedin },
-  { label: 'Instagram', value: '@autojukti', href: 'https://www.instagram.com/autojukti', icon: Instagram },
+  { label: 'Email', value: 'autojukti@gmail.com', href: 'mailto:autojukti@gmail.com', logo: 'https://cdn.simpleicons.org/gmail', bg: '#ffffff', ring: true },
+  { label: 'Messenger', value: 'm.me/atuojukt', href: 'https://m.me/atuojukt', logo: 'https://cdn.simpleicons.org/messenger/white', bg: 'linear-gradient(135deg,#00B2FF,#006AFF)' },
+  { label: 'Facebook', value: 'Autojukti Bd', href: 'https://www.facebook.com/profile.php?id=61598056629935', logo: 'https://cdn.simpleicons.org/facebook/white', bg: '#1877F2' },
+  { label: 'YouTube', value: '@AutoJukti', href: 'https://www.youtube.com/@AutoJukti', logo: 'https://cdn.simpleicons.org/youtube/white', bg: '#FF0000' },
+  { label: 'LinkedIn', value: 'AutoJukti', href: 'https://www.linkedin.com/company/autojukti', logo: null, bg: '#0A66C2' },
+  { label: 'Instagram', value: '@autojukti', href: 'https://www.instagram.com/autojukti', logo: 'https://cdn.simpleicons.org/instagram/white', bg: 'linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)' },
 ];
-
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .filter((w) => w !== 'Md')
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join('')
-    .toUpperCase();
 
 export const AboutContact: React.FC = () => {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
@@ -97,7 +89,15 @@ export const AboutContact: React.FC = () => {
           </Card>
 
           <Card className="p-5 sm:p-6">
-            <h3 className="font-display text-base font-bold text-horizon-heading">Who built it?</h3>
+            <div className="flex items-center gap-3">
+              <img
+                src="https://blog.autojukti.com/logo.png"
+                alt="AutoJukti logo"
+                loading="lazy"
+                className="h-11 w-auto rounded-lg bg-white px-2 py-1"
+              />
+              <h3 className="font-display text-base font-bold text-horizon-heading">Who built it?</h3>
+            </div>
             <p className="mt-2 text-sm leading-relaxed text-horizon-body">
               Student Tools Global is built by <strong>AutoJukti</strong> — Smart Automation for Smart
               Business! AutoJukti is an AI automation agency helping businesses grow with:
@@ -128,9 +128,12 @@ export const AboutContact: React.FC = () => {
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {TEAM.map((m) => (
             <Card key={m.name} hoverable className="p-4 text-center">
-              <div className="ai-gradient-bg mx-auto flex h-12 w-12 items-center justify-center rounded-full font-display text-sm font-bold text-white">
-                {initials(m.name)}
-              </div>
+              <img
+                src={m.photo}
+                alt={m.name}
+                loading="lazy"
+                className="mx-auto h-20 w-20 rounded-full object-cover ring-2 ring-horizon-primary/40"
+              />
               <p className="mt-2.5 text-sm font-bold leading-tight text-horizon-heading">{m.name}</p>
               <p className="mt-1 text-xs text-horizon-subtext">{m.role}</p>
             </Card>
@@ -151,8 +154,15 @@ export const AboutContact: React.FC = () => {
             {CHANNELS.map((c) => (
               <a key={c.label} href={c.href} target="_blank" rel="noreferrer" className="block">
                 <Card hoverable className="flex h-full items-center gap-3 p-4">
-                  <div className="ai-gradient-bg flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white">
-                    <c.icon className="h-5 w-5" />
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white ${'ring' in c && c.ring ? 'ring-1 ring-horizon-border' : ''}`}
+                    style={{ background: c.bg }}
+                  >
+                    {c.logo ? (
+                      <img src={c.logo} alt={`${c.label} logo`} loading="lazy" className="h-6 w-6" />
+                    ) : (
+                      <Linkedin className="h-6 w-6" />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-horizon-heading">{c.label}</p>
