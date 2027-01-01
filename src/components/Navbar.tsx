@@ -47,7 +47,7 @@ export const Navbar: React.FC = () => {
       {/* Row 1: Brand & Global Controls */}
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-horizon-primary text-white shadow-sm">
+          <div className="ai-gradient-bg ai-float flex h-8 w-8 items-center justify-center rounded-lg text-white shadow-sm">
             <GraduationCap className="h-4 w-4" />
           </div>
           <div className="leading-tight">
@@ -55,7 +55,7 @@ export const Navbar: React.FC = () => {
               {t.brand}
             </span>
             <span className="hidden text-[10px] text-horizon-subtext sm:block">
-              student.autojukti.com
+              Learn Better. Grow Faster.
             </span>
           </div>
         </Link>
@@ -134,13 +134,13 @@ export const Navbar: React.FC = () => {
                       <motion.span
                         layoutId="nav-active-pill"
                         transition={{ type: 'spring', stiffness: 400, damping: 32 }}
-                        className="absolute inset-0 rounded-md bg-horizon-primary/10"
+                        className="ai-gradient-bg absolute inset-0 rounded-md shadow-md shadow-violet-500/30"
                       />
                     )}
                     <span
-                      className={`relative z-10 flex items-center gap-1 transition-colors ${
+                      className={`relative z-10 flex items-center gap-1 transition-all duration-200 hover:scale-[1.04] ${
                         isActive
-                          ? 'font-semibold text-horizon-primary'
+                          ? 'font-semibold text-white'
                           : 'text-horizon-subtext hover:text-horizon-heading'
                       }`}
                     >
@@ -170,7 +170,7 @@ export const Navbar: React.FC = () => {
                   className={({ isActive }) =>
                     `flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
                       isActive
-                        ? 'bg-horizon-primary/10 font-semibold text-horizon-primary'
+                        ? 'ai-gradient-bg font-semibold text-white shadow-md shadow-violet-500/30'
                         : 'bg-horizon-muted/60 text-horizon-heading'
                     }`
                   }

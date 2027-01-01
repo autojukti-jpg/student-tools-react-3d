@@ -60,10 +60,10 @@ export const translations: Record<
       admin: 'Admin',
     },
     hero: {
-      badge: 'student.autojukti.com • Bangladesh & Global EdTech',
-      title: 'One Workspace for Every Student Problem.',
+      badge: 'Student Tools • Learn Better. Grow Faster.',
+      title: 'Every student problem. One beautiful workspace.',
       subtitle:
-        'From Bangladesh SSC/HSC GPA and BCS/Admission prep to global scholarships, configurable CGPA scales, IELTS practice, AI study tools, and ATS resumes.',
+        'GPA calculators, AI study help, verified scholarships, IELTS practice and a CV builder — everything a student needs, in one fast, friendly place.',
       ctaPrimary: 'Open My Dashboard',
       ctaSecondary: 'Explore Calculators',
       bdPathTitle: 'Bangladesh Student Hub',

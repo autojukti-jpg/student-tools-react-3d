@@ -76,7 +76,7 @@ export const AuthPage: React.FC = () => {
               {user ? 'Your Account' : mode === 'login' ? 'Log In' : 'Create Account'}
             </h1>
             <p className="mt-1 text-xs text-horizon-subtext">
-              Use the same account as student.autojukti.com — your saved
+              Use your Student Tools account — your saved
               scholarships, GPA records and assignments stay in your account.
             </p>
 

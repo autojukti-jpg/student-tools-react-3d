@@ -74,7 +74,7 @@ export const HomePage: React.FC = () => {
     <PageTransition>
       <SEO
         title="Home"
-        description="Student Tools (student.autojukti.com) — Global and Bangladesh student platform for AI study, GPA calculators, verified scholarships, IELTS prep, and career tools."
+        description="Student Tools by AutoJukti — Global and Bangladesh student platform for AI study, GPA calculators, verified scholarships, IELTS prep, and career tools."
         path="/"
       />
 
@@ -88,7 +88,7 @@ export const HomePage: React.FC = () => {
         <PageContainer className="relative z-10 py-10 sm:py-14 lg:py-16">
           {announcements[0] && (
             <div className="mb-8 inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-slate-200 backdrop-blur-sm">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="ai-pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
               <span className="font-semibold text-white">{announcements[0].title}</span>
               <span className="hidden text-slate-300 sm:inline">— {announcements[0].message}</span>
             </div>
@@ -99,8 +99,9 @@ export const HomePage: React.FC = () => {
               <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-300">
                 {t.hero.badge}
               </p>
-              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.1]">
-                {t.hero.title}
+              <h1 className="ai-rise mt-3 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-6xl sm:leading-[1.05]">
+                Every student problem.{' '}
+                <span className="ai-gradient-text">One beautiful workspace.</span>
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
                 {t.hero.subtitle}
@@ -115,7 +116,7 @@ export const HomePage: React.FC = () => {
                 </Link>
                 <Link
                   to="/scholarships"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 py-3 text-sm font-semibold text-white backdrop-blur transition-all hover:border-violet-300/60 hover:bg-white/10 hover:shadow-lg hover:shadow-violet-500/25"
                 >
                   Explore Scholarships
                 </Link>

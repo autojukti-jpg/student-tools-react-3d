@@ -15,7 +15,7 @@ export const Footer: React.FC = () => {
           </div>
           <p className="mt-3 text-xs leading-relaxed text-horizon-subtext">
             Global & Bangladesh student problem-solving platform at{' '}
-            <span className="font-medium text-horizon-text">student.autojukti.com</span>. Built for
+            <span className="font-medium text-horizon-text">Student Tools</span> by AutoJukti. Built for
             clarity, verified resources, and academic growth.
           </p>
         </div>
@@ -57,7 +57,7 @@ export const Footer: React.FC = () => {
         </div>
       </div>
       <div className="border-t border-horizon-border py-4 text-center text-xs text-horizon-subtext">
-        © {new Date().getFullYear()} Student Tools (student.autojukti.com). All external links point to verified official portals.
+        © {new Date().getFullYear()} Student Tools by AutoJukti. All external links point to verified official portals.
       </div>
     </footer>
   );

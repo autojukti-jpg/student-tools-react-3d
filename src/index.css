@@ -72,3 +72,87 @@ body {
     padding: 0 !important;
   }
 }
+
+/* ===== Design upgrade (1 Jan 2027): AI color grading + animation =====
+   Gradient identity: blue -> violet -> emerald ("AI aurora").
+   Transform/opacity only, reduced-motion respected, phone-safe. */
+:root {
+  --ai-grad: linear-gradient(120deg, #2563eb 0%, #7c3aed 48%, #06b6d4 78%, #10b981 115%);
+  --ai-grad-soft: linear-gradient(120deg, rgba(37,99,235,.14), rgba(124,58,237,.14), rgba(16,185,129,.14));
+}
+body {
+  background-image:
+    radial-gradient(900px 480px at 85% -10%, rgba(124,58,237,.10), transparent 60%),
+    radial-gradient(800px 420px at -10% 10%, rgba(37,99,235,.10), transparent 60%),
+    radial-gradient(700px 400px at 50% 110%, rgba(16,185,129,.08), transparent 60%);
+  background-attachment: fixed;
+  letter-spacing: -0.011em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { letter-spacing: -0.022em; }
+::selection { background: rgba(124,58,237,.28); }
+
+@keyframes ai-gradient-pan { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes ai-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes ai-shine { 0% { transform: translateX(-130%) skewX(-18deg); } 100% { transform: translateX(230%) skewX(-18deg); } }
+@keyframes ai-pulse-dot { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 50% { box-shadow: 0 0 0 6px rgba(16,185,129,0); } }
+@keyframes ai-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+.ai-gradient-text {
+  background: var(--ai-grad); background-size: 220% 220%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: ai-gradient-pan 7s ease infinite;
+}
+.ai-gradient-bg {
+  background: var(--ai-grad); background-size: 220% 220%;
+  animation: ai-gradient-pan 7s ease infinite;
+}
+.ai-float { animation: ai-float 5s ease-in-out infinite; }
+.ai-rise { animation: ai-rise .55s cubic-bezier(.22,1,.36,1) both; }
+.ai-pulse-dot { animation: ai-pulse-dot 2s ease-in-out infinite; }
+
+/* Every button + pill link: lift on hover, press on tap, shine sweep */
+button:not(:disabled), a[class*="rounded"] {
+  transition: transform .18s cubic-bezier(.22,1,.36,1), box-shadow .18s ease,
+    background-color .18s ease, border-color .18s ease, color .18s ease, opacity .18s ease;
+}
+button:not(:disabled):hover, a[class*="rounded"]:hover { transform: translateY(-1px); }
+button:not(:disabled):active, a[class*="rounded"]:active { transform: translateY(0) scale(.97); }
+button[class*="bg-horizon-primary"], a[class*="bg-horizon-primary"] {
+  position: relative; overflow: hidden;
+  background-image: var(--ai-grad); background-size: 220% 220%;
+  box-shadow: 0 8px 22px -8px rgba(124,58,237,.55);
+}
+button[class*="bg-horizon-primary"]:hover, a[class*="bg-horizon-primary"]:hover {
+  animation: ai-gradient-pan 2.4s ease infinite;
+  box-shadow: 0 12px 28px -8px rgba(124,58,237,.65);
+}
+button[class*="bg-horizon-primary"]::after, a[class*="bg-horizon-primary"]::after {
+  content: ""; position: absolute; top: 0; bottom: 0; width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+  transform: translateX(-130%) skewX(-18deg); pointer-events: none;
+}
+button[class*="bg-horizon-primary"]:hover::after, a[class*="bg-horizon-primary"]:hover::after {
+  animation: ai-shine .8s ease;
+}
+
+/* Cards lift with a soft AI glow; inputs glow on focus */
+[class*="shadow-card"] { transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease; }
+[class*="shadow-card"]:hover { box-shadow: 0 16px 36px -16px rgba(124,58,237,.35), 0 4px 14px -6px rgba(37,99,235,.22); }
+input, select, textarea { transition: border-color .18s ease, box-shadow .18s ease; }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: #7c3aed !important;
+  box-shadow: 0 0 0 3px rgba(124,58,237,.18);
+}
+
+/* Scrollbar + smooth anchor offset under sticky header */
+html { scroll-padding-top: 110px; }
+::-webkit-scrollbar { width: 10px; height: 8px; }
+::-webkit-scrollbar-thumb { background: linear-gradient(180deg,#2563eb,#7c3aed,#10b981); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  html { scroll-behavior: auto; }
+}
