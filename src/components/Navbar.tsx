@@ -24,22 +24,22 @@ import { COUNTRIES } from '../data/platformData';
 import { CountryCode } from '../types';
 
 export const Navbar: React.FC = () => {
-  const { theme, toggleTheme, language, setLanguage, country, setCountry, user, authLoading } = useApp();
+  const { theme, toggleTheme, language, country, setCountry, user, authLoading } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const t = translations[language];
 
   // Compact labels so all 10 routes fit comfortably on one line with zero overflow
   const navItems = [
     { to: '/', label: t.nav.home, icon: Compass },
-    { to: '/ai-study', label: language === 'bn' ? 'এআই টুলস' : 'AI Study', icon: Sparkles },
+    { to: '/ai-study', label: 'AI Study', icon: Sparkles },
     { to: '/calculators', label: t.nav.calculators, icon: Calculator },
     { to: '/scholarships', label: t.nav.scholarships, icon: GraduationCap },
-    { to: '/study-abroad', label: language === 'bn' ? 'বিদেশে' : 'Abroad', icon: Globe },
-    { to: '/career', label: language === 'bn' ? 'ক্যারিয়ার' : 'Career', icon: Briefcase },
-    { to: '/cv-builder', label: language === 'bn' ? 'সিভি' : 'CV Builder', icon: FileText },
-    { to: '/books', label: language === 'bn' ? 'বই' : 'Books', icon: BookOpen },
+    { to: '/study-abroad', label: 'Abroad', icon: Globe },
+    { to: '/career', label: 'Career', icon: Briefcase },
+    { to: '/cv-builder', label: 'CV Builder', icon: FileText },
+    { to: '/books', label: 'Books', icon: BookOpen },
     { to: '/community', label: t.nav.community, icon: Users },
-    { to: '/dashboard', label: language === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard', icon: LayoutDashboard },
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   ];
 
   return (
@@ -75,14 +75,6 @@ export const Navbar: React.FC = () => {
             ))}
           </select>
 
-          <button
-            type="button"
-            onClick={() => setLanguage(language === 'en' ? 'bn' : 'en')}
-            className="h-8 rounded-lg border border-horizon-border bg-horizon-muted px-2.5 text-xs font-semibold text-horizon-heading transition-colors hover:border-horizon-primary"
-            title="Switch Language"
-          >
-            {language === 'en' ? 'বাংলা' : 'EN'}
-          </button>
 
           <button
             type="button"

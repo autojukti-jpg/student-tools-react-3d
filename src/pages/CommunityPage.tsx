@@ -7,7 +7,9 @@ import { PageTransition } from '../components/MotionPrimitives';
 
 export const CommunityPage: React.FC = () => {
   const { posts, postsLoading, addPost, reportPost, deletePost, user } = useApp();
+  // 'অন্যান্য' is the shared database value from the main site; shown as 'Other'.
   const CATEGORIES = ['SSC', 'HSC', 'Diploma', 'BSc', 'Job', 'অন্যান্য'];
+  const categoryLabel = (c: string) => (c === 'অন্যান্য' ? 'Other' : c);
   const [groupFilter, setGroupFilter] = useState('ALL');
   const [title, setTitle] = useState('');
   const [group, setGroup] = useState('SSC');
@@ -24,7 +26,7 @@ export const CommunityPage: React.FC = () => {
     }
     if (!title.trim() || !content.trim()) return;
     if (!user) {
-      setNotice('পোস্ট করতে আগে লগইন করো।');
+      setNotice('Log in first to post.');
       return;
     }
     const err = await addPost({
@@ -40,7 +42,7 @@ export const CommunityPage: React.FC = () => {
     setLastPostTime(now);
     setTitle('');
     setContent('');
-    setNotice('Post published — মূল Student Tools community-তেও দেখা যাবে।');
+    setNotice('Post published — it will also appear in the main Student Tools community.');
   };
 
   const filtered = posts.filter((p) => groupFilter === 'ALL' || p.group === groupFilter);
@@ -66,9 +68,9 @@ export const CommunityPage: React.FC = () => {
             onChange={(e) => setGroupFilter(e.target.value)}
             className="rounded-xl border border-horizon-border bg-horizon-surface px-3 py-2 text-xs text-horizon-text"
           >
-            <option value="ALL">সব category</option>
+            <option value="ALL">All categories</option>
             {CATEGORIES.map((c) => (
-              <option key={c} value={c}>{c}</option>
+              <option key={c} value={c}>{categoryLabel(c)}</option>
             ))}
           </select>
         </div>
@@ -88,7 +90,7 @@ export const CommunityPage: React.FC = () => {
                 className="w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
               >
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
+                  <option key={c} value={c}>{categoryLabel(c)}</option>
                 ))}
               </select>
               <input
@@ -117,7 +119,7 @@ export const CommunityPage: React.FC = () => {
                   to="/auth"
                   className="block w-full rounded-xl bg-horizon-primary px-4 py-2.5 text-center text-xs font-semibold text-white hover:bg-blue-700"
                 >
-                  পোস্ট করতে লগইন করো
+                  Log In to Post
                 </Link>
               )}
               {notice && <p className="text-xs text-horizon-emerald">{notice}</p>}
@@ -126,11 +128,11 @@ export const CommunityPage: React.FC = () => {
 
           <div className="space-y-4 lg:col-span-2">
             {postsLoading && (
-              <p className="text-xs text-horizon-subtext">Community পোস্ট লোড হচ্ছে…</p>
+              <p className="text-xs text-horizon-subtext">Loading community posts…</p>
             )}
             {!postsLoading && filtered.length === 0 && (
               <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 text-xs text-horizon-subtext shadow-card">
-                এখনো কোনো পোস্ট নেই এই category-তে। লগইন করে প্রথম প্রশ্নটা তুমিই করো।
+                No posts in this category yet. Log in and ask the first question.
               </div>
             )}
             {filtered.map((post) => (
@@ -141,7 +143,7 @@ export const CommunityPage: React.FC = () => {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1 rounded-md bg-horizon-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-horizon-primary">
-                      <Users className="h-3 w-3" /> {post.group}
+                      <Users className="h-3 w-3" /> {categoryLabel(post.group)}
                     </span>
                     {post.reported && (
                       <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold text-amber-600">
@@ -165,7 +167,7 @@ export const CommunityPage: React.FC = () => {
                   <div className="flex gap-3">
                     <button
                       type="button"
-                      onClick={async () => setNotice((await reportPost(post.id, 'User flagged for moderation')) || 'রিপোর্ট পৌঁছেছে, টিম দেখবে।')}
+                      onClick={async () => setNotice((await reportPost(post.id, 'User flagged for moderation')) || 'Report received. The team will review it.')}
                       className="inline-flex items-center gap-1 hover:text-amber-600"
                     >
                       <Flag className="h-3.5 w-3.5" /> Report
@@ -173,7 +175,7 @@ export const CommunityPage: React.FC = () => {
                     {(user?.role === 'admin' || user?.role === 'moderator' || (user && post.userId === user.id)) && (
                       <button
                         type="button"
-                        onClick={async () => setNotice((await deletePost(post.id)) || 'পোস্ট মোছা হয়েছে।')}
+                        onClick={async () => setNotice((await deletePost(post.id)) || 'Post deleted.')}
                         className="inline-flex items-center gap-1 text-red-500"
                       >
                         <Trash2 className="h-3.5 w-3.5" /> Remove

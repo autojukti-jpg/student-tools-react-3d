@@ -29,7 +29,7 @@ export const CVBuilderPage: React.FC = () => {
 
   const saveToAccount = async () => {
     if (!fullName.trim()) {
-      setSaveStatus('আগে নামটা লেখো।');
+      setSaveStatus('Please enter your name first.');
       return;
     }
     setSaving(true);
@@ -46,10 +46,10 @@ export const CVBuilderPage: React.FC = () => {
     setSaving(false);
     setSaveStatus(
       error
-        ? `সেভ হয়নি: ${error.message}`
+        ? `Could not save: ${error.message}`
         : user
-          ? 'CV তোমার অ্যাকাউন্টে সেভ হয়েছে।'
-          : 'CV সেভ হয়েছে। অ্যাকাউন্টে রাখতে লগইন করে আবার সেভ করো।'
+          ? 'CV saved to your account.'
+          : 'CV saved. Log in and save again to keep it in your account.'
     );
     if (!error) trackToolUsage('CV Builder Save');
   };
@@ -95,7 +95,7 @@ export const CVBuilderPage: React.FC = () => {
               onClick={() => void saveToAccount()}
               className="inline-flex items-center gap-1.5 rounded-xl border border-horizon-border bg-horizon-surface px-4 py-2 text-xs font-semibold text-horizon-text hover:border-horizon-primary disabled:opacity-60"
             >
-              {saving ? 'সেভ হচ্ছে…' : 'অ্যাকাউন্টে সেভ করো'}
+              {saving ? 'Saving…' : 'Save to Account'}
             </button>
             <button
               type="button"
@@ -115,7 +115,7 @@ export const CVBuilderPage: React.FC = () => {
             {saveStatus}{' '}
             {!user && (
               <Link to="/auth" className="font-semibold hover:underline">
-                লগইন করো
+                Log in
               </Link>
             )}
           </p>

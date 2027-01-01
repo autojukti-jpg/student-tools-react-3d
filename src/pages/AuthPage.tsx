@@ -52,7 +52,7 @@ export const AuthPage: React.FC = () => {
 
   const handleReset = async () => {
     if (!email.trim()) {
-      setMessage('আগে ইমেইলটা লেখো, তারপর reset-এ ক্লিক করো।');
+      setMessage('Type your email first, then click reset.');
       return;
     }
     setMessage((await resetPassword(email)) || '');
@@ -73,11 +73,11 @@ export const AuthPage: React.FC = () => {
         <div className="grid gap-8 lg:grid-cols-2">
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card sm:p-8">
             <h1 className="font-display text-2xl font-bold text-horizon-text">
-              {user ? 'তোমার অ্যাকাউন্ট' : mode === 'login' ? 'লগইন করো' : 'অ্যাকাউন্ট খোলো'}
+              {user ? 'Your Account' : mode === 'login' ? 'Log In' : 'Create Account'}
             </h1>
             <p className="mt-1 text-xs text-horizon-subtext">
-              student.autojukti.com-এর একই অ্যাকাউন্ট দিয়ে লগইন হবে — saved
-              scholarship, GPA, assignment সব অ্যাকাউন্টে সেভ থাকবে।
+              Use the same account as student.autojukti.com — your saved
+              scholarships, GPA records and assignments stay in your account.
             </p>
 
             {passwordRecovery ? (
@@ -91,13 +91,13 @@ export const AuthPage: React.FC = () => {
                 }}
               >
                 <p className="text-xs text-horizon-subtext">
-                  নতুন পাসওয়ার্ড বসাও — এরপর এই পাসওয়ার্ড দিয়েই ইমেইল লগইন হবে।
+                  Set a new password — after this, email login will work with this password.
                 </p>
                 <input
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPasswordState(e.target.value)}
-                  placeholder="নতুন পাসওয়ার্ড (অন্তত ১০ অক্ষর, অক্ষর + সংখ্যা)"
+                  placeholder="New password (at least 10 characters, letters + numbers)"
                   required
                   autoComplete="new-password"
                   className={inputCls}
@@ -106,12 +106,12 @@ export const AuthPage: React.FC = () => {
                   type="submit"
                   className="w-full rounded-xl bg-horizon-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-blue-700"
                 >
-                  পাসওয়ার্ড বসাও
+                  Set Password
                 </button>
                 {message && <p className="text-xs text-horizon-primary">{message}</p>}
               </form>
             ) : authLoading ? (
-              <p className="mt-6 text-xs text-horizon-subtext">লগইন অবস্থা দেখা হচ্ছে…</p>
+              <p className="mt-6 text-xs text-horizon-subtext">Checking login status…</p>
             ) : user ? (
               <div className="mt-6 space-y-4">
                 <div className="rounded-xl bg-horizon-muted p-4 text-xs">
@@ -128,7 +128,7 @@ export const AuthPage: React.FC = () => {
                     type="text"
                     value={editName}
                     onChange={(e) => setEditName(e.target.value)}
-                    placeholder={`নাম (${user.name})`}
+                    placeholder={`Name (${user.name})`}
                     className={inputCls}
                   />
                   <input
@@ -155,14 +155,51 @@ export const AuthPage: React.FC = () => {
                           : {}),
                         ...(editMajor.trim() ? { major: editMajor.trim() } : {}),
                       });
-                      setMessage('প্রোফাইল সেভ হয়েছে।');
+                      setMessage('Profile saved.');
                     }}
                     className="rounded-xl bg-horizon-primary px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
                   >
-                    প্রোফাইল সেভ করো
+                    Save Profile
                   </button>
                   {message && <p className="text-xs text-horizon-emerald">{message}</p>}
                 </div>
+
+                <form
+                  className="space-y-3 rounded-xl border border-horizon-border p-4"
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    const err = await setNewPassword(newPassword);
+                    setMessage(
+                      err ||
+                        'Password set. Now you can also log in with your email and this password.'
+                    );
+                    if (!err) setNewPasswordState('');
+                  }}
+                >
+                  <p className="text-xs font-semibold text-horizon-text">
+                    Set a password for email login
+                  </p>
+                  <p className="text-xs text-horizon-subtext">
+                    If you signed up with Google, your account may not have a
+                    password yet — that is why email login does not work. Set
+                    one here.
+                  </p>
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPasswordState(e.target.value)}
+                    placeholder="New password (at least 10 characters, letters + numbers)"
+                    required
+                    autoComplete="new-password"
+                    className={inputCls}
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-xl bg-horizon-primary px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+                  >
+                    Set Password
+                  </button>
+                </form>
 
                 <div className="flex flex-wrap gap-2">
                   <Link
@@ -184,7 +221,7 @@ export const AuthPage: React.FC = () => {
                     onClick={() => void logout()}
                     className="rounded-xl border border-red-500/40 px-4 py-2 text-xs font-semibold text-red-500 hover:bg-red-500/10"
                   >
-                    লগআউট
+                    Log Out
                   </button>
                 </div>
               </div>
@@ -195,7 +232,7 @@ export const AuthPage: React.FC = () => {
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="তোমার নাম"
+                    placeholder="Your name"
                     required
                     autoComplete="name"
                     className={inputCls}
@@ -205,7 +242,7 @@ export const AuthPage: React.FC = () => {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ইমেইল"
+                  placeholder="Email"
                   required
                   autoComplete="email"
                   className={inputCls}
@@ -216,8 +253,8 @@ export const AuthPage: React.FC = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={
                     mode === 'signup'
-                      ? 'পাসওয়ার্ড (অন্তত ১০ অক্ষর, অক্ষর + সংখ্যা)'
-                      : 'পাসওয়ার্ড'
+                      ? 'Password (at least 10 characters, letters + numbers)'
+                      : 'Password'
                   }
                   required
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
@@ -230,17 +267,17 @@ export const AuthPage: React.FC = () => {
                 >
                   <Lock className="h-3.5 w-3.5" />
                   {busy
-                    ? 'একটু অপেক্ষা করো…'
+                    ? 'Please wait…'
                     : mode === 'login'
-                      ? 'ইমেইল দিয়ে লগইন'
-                      : 'অ্যাকাউন্ট খোলো'}
+                      ? 'Log In with Email'
+                      : 'Create Account'}
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleGoogle()}
                   className="flex w-full items-center justify-center gap-2 rounded-xl border border-horizon-border bg-horizon-muted px-4 py-2.5 text-xs font-semibold text-horizon-text hover:border-horizon-primary"
                 >
-                  <UserCheck className="h-3.5 w-3.5" /> Google দিয়ে লগইন
+                  <UserCheck className="h-3.5 w-3.5" /> Continue with Google
                 </button>
                 {message && <p className="text-xs text-horizon-primary">{message}</p>}
                 <div className="flex flex-wrap gap-x-4 gap-y-1">
@@ -253,8 +290,8 @@ export const AuthPage: React.FC = () => {
                     className="text-xs font-medium text-horizon-primary hover:underline"
                   >
                     {mode === 'login'
-                      ? 'অ্যাকাউন্ট নেই? অ্যাকাউন্ট খোলো'
-                      : 'অ্যাকাউন্ট আছে? লগইন করো'}
+                      ? 'No account? Create one'
+                      : 'Already have an account? Log in'}
                   </button>
                   {mode === 'login' && (
                     <button
@@ -262,7 +299,7 @@ export const AuthPage: React.FC = () => {
                       onClick={() => void handleReset()}
                       className="text-xs font-medium text-horizon-primary hover:underline"
                     >
-                      পাসওয়ার্ড ভুলে গেছো?
+                      Forgot password?
                     </button>
                   )}
                 </div>
@@ -272,24 +309,24 @@ export const AuthPage: React.FC = () => {
 
           <div className="space-y-4">
             <h2 className="font-display text-2xl font-bold text-horizon-text">
-              Free ও Premium
+              Free and Premium
             </h2>
             <p className="text-xs text-horizon-subtext">
-              Plan ডাটাবেস থেকে আসে — Premium শুধু Paid অ্যাকাউন্টে চালু হয়।
-              Payment এখনো live না, তাই এখান থেকে টাকা নেওয়া হয় না।
+              Your plan comes from the database — Premium is active only on Paid accounts.
+              Payment is not live yet, so no money is taken here.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
                 <h3 className="font-display text-lg font-bold text-horizon-text">Free</h3>
                 <ul className="mt-3 space-y-2 text-xs text-horizon-subtext">
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> GPA / CGPA ও cost calculator</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Scholarship ও job portal</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> GPA / CGPA and cost calculators</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Scholarship and job portals</li>
                   <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> CV builder + PDF</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Community ও বইয়ের resource</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-emerald" /> Community and book resources</li>
                 </ul>
                 <p className="mt-5 rounded-xl bg-horizon-muted px-3 py-2 text-center text-xs font-semibold text-horizon-text">
-                  {user && user.plan === 'free' ? 'তোমার বর্তমান plan' : 'সবার জন্য ফ্রি'}
+                  {user && user.plan === 'free' ? 'Your current plan' : 'Free for everyone'}
                 </p>
               </div>
 
@@ -299,13 +336,13 @@ export const AuthPage: React.FC = () => {
                 </h3>
                 <ul className="mt-3 space-y-2 text-xs text-horizon-subtext">
                   <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> AI Study Assistant</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> মূল সাইটের Paid সুবিধা</li>
-                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> একই অ্যাকাউন্টে সব জায়গায়</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> Paid features of the main site</li>
+                  <li className="flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-horizon-primary" /> Same account everywhere</li>
                 </ul>
                 <p className="mt-5 rounded-xl bg-horizon-primary/10 px-3 py-2 text-center text-xs font-semibold text-horizon-primary">
                   {user?.plan === 'premium'
-                    ? 'তোমার Premium চালু আছে'
-                    : 'Payment চালু হলে এখানে আসবে — এখন টাকা পাঠিও না'}
+                    ? 'Your Premium is active'
+                    : 'Coming when payment goes live — do not send money now'}
                 </p>
               </div>
             </div>

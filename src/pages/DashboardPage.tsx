@@ -48,7 +48,7 @@ export const DashboardPage: React.FC = () => {
       <PageContainer>
         <PageHeader
           badge={`${country} • ${(user?.plan || 'free').toUpperCase()} PLAN`}
-          title={authLoading ? 'লোড হচ্ছে…' : `Welcome, ${user?.name || 'Guest Student'}`}
+          title={authLoading ? 'Loading…' : `Welcome, ${user?.name || 'Guest Student'}`}
           description={user?.university || 'Personalize your academic profile, deadlines, and saved opportunities.'}
           actions={
             <Link
@@ -62,12 +62,12 @@ export const DashboardPage: React.FC = () => {
 
         {!authLoading && !user && (
           <div className="mb-4 rounded-2xl border border-horizon-primary/40 bg-horizon-primary/10 p-4 text-xs text-horizon-text">
-            তুমি এখন guest হিসেবে দেখছো — saved scholarship, GPA আর assignment শুধু এই
-            browser-এ আছে।{' '}
+            You are browsing as a guest — saved scholarships, GPA records and
+            assignments live only in this browser.{' '}
             <Link to="/auth" className="font-semibold text-horizon-primary hover:underline">
-              লগইন করলে
+              Log in
             </Link>{' '}
-            সব অ্যাকাউন্টে সেভ হয়ে অন্য device-এও পাবে।
+            to save everything to your account and use it on any device.
           </div>
         )}
 

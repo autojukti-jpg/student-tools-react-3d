@@ -1,5 +1,5 @@
 export type ThemeMode = 'light' | 'dark';
-export type Language = 'en' | 'bn';
+export type Language = 'en';
 export type CountryCode = 'BD' | 'US' | 'UK' | 'CA' | 'DE' | 'AU' | 'JP' | 'GLOBAL';
 export type UserRole = 'student' | 'moderator' | 'admin';
 export type PlanTier = 'free' | 'premium';

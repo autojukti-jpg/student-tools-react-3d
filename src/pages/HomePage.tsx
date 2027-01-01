@@ -304,7 +304,7 @@ export const HomePage: React.FC = () => {
                 Turn Lecture Notes into Summaries, Flashcards & Study Plans
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-horizon-body">
-                Premium অ্যাকাউন্টে AI দিয়ে পড়া বোঝা, নোট, flashcard আর quiz বানাও।
+                On a Premium account, use AI to understand lessons and make notes, flashcards and quizzes.
               </p>
               <ul className="mt-5 space-y-2 text-xs text-horizon-body">
                 <li className="flex items-center gap-2">
@@ -314,7 +314,7 @@ export const HomePage: React.FC = () => {
                   <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> Flashcards, Quizzes & 7-Day Plans
                 </li>
                 <li className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> একই Student Tools অ্যাকাউন্টে লগইন
+                  <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> Log in with the same Student Tools account
                 </li>
               </ul>
               <Link to="/ai-study" className="mt-6 inline-block">

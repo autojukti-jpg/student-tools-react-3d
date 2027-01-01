@@ -109,9 +109,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [theme, setTheme] = useState<ThemeMode>(() =>
     localStorage.getItem('st_theme') === 'dark' ? 'dark' : 'light'
   );
-  const [language, setLanguage] = useState<Language>(() =>
-    localStorage.getItem('st_lang') === 'bn' ? 'bn' : 'en'
-  );
+  // English only (owner's order, 1 Jan 2027): no Bangla UI text.
+  const [language, setLanguage] = useState<Language>('en');
   const [country, setCountry] = useState<CountryCode>(
     () => (localStorage.getItem('st_country') as CountryCode) || 'BD'
   );
@@ -339,8 +338,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           id: q.id,
           userId: q.user_id,
           author: q.author_name || 'Student',
-          group: q.category || 'অন্যান্য',
-          groupType: q.category || 'অন্যান্য',
+          group: q.category || 'Other',
+          groupType: q.category || 'Other',
           title: q.title,
           content: q.body,
           createdAt: (q.created_at || '').slice(0, 10),
@@ -369,15 +368,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const friendlyAuthError = (message: string) => {
     if (/invalid login credentials/i.test(message))
-      return 'ইমেইল বা পাসওয়ার্ড ভুল। Google দিয়ে অ্যাকাউন্ট খুলে থাকলে পাসওয়ার্ড নাও থাকতে পারে — Google দিয়ে লগইন করো, অথবা নিচে \'পাসওয়ার্ড ভুলে গেছো\' দিয়ে নতুন পাসওয়ার্ড বসাও।';
+      return 'Wrong email or password. If you created your account with Google, you may not have a password yet — log in with Google, then set a password from your account page, or use \'Forgot password?\' below.';
     if (/email not confirmed/i.test(message))
-      return 'ইমেইল এখনো কনফার্ম হয়নি — inbox/spam দেখে কনফার্ম লিংকে ক্লিক করো।';
+      return 'Email not confirmed yet — check your inbox/spam and click the confirmation link.';
     if (/already registered/i.test(message))
-      return 'এই ইমেইলে আগেই অ্যাকাউন্ট আছে — লগইন করো।';
+      return 'An account with this email already exists — log in instead.';
     if (/password/i.test(message) && /least|short|weak/i.test(message))
-      return 'পাসওয়ার্ড অন্তত ১০ অক্ষরের হতে হবে, অক্ষর + সংখ্যা মিলিয়ে দাও।';
+      return 'Password must be at least 10 characters with letters and numbers.';
     if (/rate limit|too many/i.test(message))
-      return 'অনেকবার চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করো।';
+      return 'Too many attempts — please try again in a little while.';
     return message;
   };
 
@@ -400,7 +399,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     if (error) return friendlyAuthError(error.message);
     if (!data.session)
-      return 'অ্যাকাউন্ট তৈরি হয়েছে — ইমেইলে কনফার্ম লিংক পাঠানো হয়েছে, ক্লিক করে তারপর লগইন করো।';
+      return 'Account created — a confirmation link was sent to your email. Click it, then log in.';
     return null;
   };
 
@@ -418,7 +417,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
     return error
       ? friendlyAuthError(error.message)
-      : 'ওই ইমেইলে অ্যাকাউন্ট থাকলে পাসওয়ার্ড বদলানোর লিংক পাঠানো হয়েছে।';
+      : 'If an account exists for that email, a password reset link has been sent.';
   };
 
   const setNewPassword = async (password: string) => {
@@ -447,7 +446,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const addScholarship = async (s: Scholarship) => {
-    if (user?.role !== 'admin') return 'শুধু Admin scholarship যোগ করতে পারবে।';
+    if (user?.role !== 'admin') return 'Only the Admin can add scholarships.';
     const { error } = await supabase.from('content_items').insert({
       category: 'scholarships',
       sort_order: 999,
@@ -460,7 +459,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         desc: s.eligibilitySummary,
       },
     });
-    if (error) return `ডাটাবেসে সেভ হয়নি: ${error.message}`;
+    if (error) return `Could not save to the database: ${error.message}`;
     setScholarships((prev) => [s, ...prev]);
     return null;
   };
@@ -488,7 +487,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     );
 
   const addPost: AppContextValue['addPost'] = async (post) => {
-    if (!user) return 'পোস্ট করতে আগে লগইন করো।';
+    if (!user) return 'Log in first to post.';
     const { data, error } = await supabase
       .from('community_questions')
       .insert({
@@ -501,7 +500,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       })
       .select('id,user_id,author_name,category,title,body,created_at')
       .single();
-    if (error) return `পোস্ট সেভ হয়নি: ${error.message}`;
+    if (error) return `Could not save the post: ${error.message}`;
     setPosts((prev) => [
       {
         id: data.id,
@@ -520,14 +519,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const reportPost = async (id: string, reason: string) => {
-    if (!user) return 'রিপোর্ট করতে আগে লগইন করো।';
+    if (!user) return 'Log in first to report.';
     const { error } = await supabase.from('community_reports').insert({
       user_id: user.id,
       target_type: 'question',
       target_id: id,
       reason,
     });
-    if (error) return 'আগেই রিপোর্ট করা আছে, বা রিপোর্ট পাঠানো যায়নি।';
+    if (error) return 'Already reported, or the report could not be sent.';
     setPosts((prev) =>
       prev.map((p) => (p.id === id ? { ...p, reported: true, reportReason: reason } : p))
     );
@@ -536,18 +535,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deletePost = async (id: string) => {
     const { error } = await supabase.from('community_questions').delete().eq('id', id);
-    if (error) return `মোছা যায়নি: ${error.message}`;
+    if (error) return `Could not delete: ${error.message}`;
     setPosts((prev) => prev.filter((p) => p.id !== id));
     return null;
   };
 
   const addAnnouncement = async (ann: Omit<Announcement, 'id' | 'createdAt'>) => {
-    if (user?.role !== 'admin') return 'শুধু Admin announcement দিতে পারবে।';
+    if (user?.role !== 'admin') return 'Only the Admin can publish announcements.';
     const text = ann.title ? `${ann.title} — ${ann.message}` : ann.message;
     const { error } = await supabase
       .from('site_meta')
       .upsert({ key: 'announcement', value: text }, { onConflict: 'key' });
-    if (error) return `ডাটাবেসে সেভ হয়নি: ${error.message}`;
+    if (error) return `Could not save to the database: ${error.message}`;
     setAnnouncements([
       { ...ann, id: 'site-announcement', createdAt: new Date().toISOString().slice(0, 10) },
     ]);

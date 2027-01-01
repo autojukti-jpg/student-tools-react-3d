@@ -53,14 +53,14 @@ export const AdminPage: React.FC = () => {
             Admin Access Required
           </h1>
           <p className="mt-2 text-sm text-horizon-subtext">
-            শুধু Admin অ্যাকাউন্ট (autojukti@gmail.com) দিয়ে লগইন করলেই এই পেজ খুলবে।
-            Role ডাটাবেস থেকে আসে — browser থেকে বদলানো যায় না।
+            This page opens only when you are logged in with the Admin account (autojukti@gmail.com).
+            The role comes from the database — it cannot be changed from the browser.
           </p>
           <Link
             to="/auth"
             className="mt-5 inline-block rounded-xl bg-horizon-primary px-5 py-2.5 text-xs font-semibold text-white"
           >
-            লগইন পেজে যাও
+            Go to Login Page
           </Link>
         </div>
       </PageTransition>
@@ -89,17 +89,17 @@ export const AdminPage: React.FC = () => {
         {/* Real State Metrics */}
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">মোট user (profiles table)</p>
+            <p className="text-xs text-horizon-subtext">Total users (profiles table)</p>
             <p className="mt-1 font-mono text-2xl font-bold text-horizon-primary">
               {dbCounts.profiles ?? '—'}
             </p>
           </div>
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Community প্রশ্ন / উত্তর</p>
+            <p className="text-xs text-horizon-subtext">Community questions / answers</p>
             <p className="mt-1 font-mono text-2xl font-bold text-horizon-emerald">{dbCounts.community_questions ?? '—'} / {dbCounts.community_answers ?? '—'}</p>
           </div>
           <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">CV জমা (cv_submissions)</p>
+            <p className="text-xs text-horizon-subtext">CV submissions (cv_submissions)</p>
             <p className="mt-1 font-mono text-2xl font-bold text-amber-600">
               {dbCounts.cv_submissions ?? '—'}
             </p>
@@ -165,7 +165,7 @@ export const AdminPage: React.FC = () => {
                     message: annMsg.trim(),
                     audience: 'All',
                   });
-                  setNotice(err || 'Announcement ডাটাবেসে সেভ হয়েছে — মূল সাইটেও দেখাবে।');
+                  setNotice(err || 'Announcement saved to the database — it will also show on the main site.');
                   if (!err) {
                     setAnnTitle('');
                     setAnnMsg('');
@@ -218,11 +218,11 @@ export const AdminPage: React.FC = () => {
                     fundingType: 'Fully Funded',
                     subjects: ['All Subjects'],
                     deadline: 'Check Official Portal',
-                    eligibilitySummary: 'Admin যোগ করেছে — official portal-এ যাচাই করে নাও',
+                    eligibilitySummary: 'Added by Admin — verify on the official portal',
                     minGpa: 3.0,
                     officialUrl: schUrl.trim(),
                   });
-                  setNotice(err || 'Scholarship ডাটাবেসে সেভ হয়েছে।');
+                  setNotice(err || 'Scholarship saved to the database.');
                   if (!err) {
                     setSchTitle('');
                     setSchProvider('');
@@ -257,7 +257,7 @@ export const AdminPage: React.FC = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={async () => setNotice((await deletePost(p.id)) || 'পোস্ট মোছা হয়েছে।')}
+                    onClick={async () => setNotice((await deletePost(p.id)) || 'Post deleted.')}
                     className="inline-flex items-center gap-1 rounded-lg bg-red-500 px-3 py-1.5 font-semibold text-white"
                   >
                     <Trash2 className="h-3.5 w-3.5" /> Remove

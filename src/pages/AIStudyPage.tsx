@@ -23,7 +23,7 @@ export const AIStudyPage: React.FC = () => {
       setInputText(text.slice(0, 8000));
     } else {
       setInputText(
-        'এই file থেকে লেখা পড়া যায়নি — .txt/.md file দাও, অথবা লেখাটা কপি করে নিচে বসাও।'
+        'Could not read text from this file — upload a .txt/.md file, or paste the text below.'
       );
     }
   };
@@ -33,12 +33,12 @@ export const AIStudyPage: React.FC = () => {
   const handleGenerate = async () => {
     if (!inputText.trim() || loading) return;
     if (!user) {
-      setOutput('AI Study ব্যবহার করতে আগে লগইন করো।');
+      setOutput('Log in first to use AI Study.');
       return;
     }
     if (!isPremium) {
       setOutput(
-        'AI Study Assistant Premium (Paid) অ্যাকাউন্টের জন্য। তোমার অ্যাকাউন্ট এখন Free — payment চালু হলে Premium নেওয়া যাবে, এখন টাকা পাঠিও না।'
+        'AI Study Assistant is for Premium (Paid) accounts. Your account is Free — Premium will be available when payment goes live. Do not send money now.'
       );
       return;
     }
@@ -46,12 +46,12 @@ export const AIStudyPage: React.FC = () => {
     setOutput('');
     trackToolUsage('AI Study Assistant');
     const modeInstruction: Record<AiMode, string> = {
-      tutor: 'বিষয়টা সহজ বাংলায় ধাপে ধাপে বুঝিয়ে দাও, উদাহরণসহ।',
-      summary: 'নিচের লেখাটার সংক্ষিপ্ত সারাংশ দাও, মূল পয়েন্টগুলো আলাদা করে।',
-      notes: 'নিচের লেখা থেকে পরীক্ষার জন্য গোছানো নোট বানাও।',
-      flashcards: 'নিচের লেখা থেকে প্রশ্ন-উত্তর flashcard বানাও।',
-      quiz: 'নিচের লেখা থেকে MCQ practice quiz বানাও, শেষে উত্তরসহ।',
-      plan: 'এই বিষয়ের জন্য ৭ দিনের পড়ার plan বানাও।',
+      tutor: 'Explain this topic step by step in simple English, with examples.',
+      summary: 'Summarize the text below, with the key points listed separately.',
+      notes: 'Make organized exam notes from the text below.',
+      flashcards: 'Make question-answer flashcards from the text below.',
+      quiz: 'Make an MCQ practice quiz from the text below, with answers at the end.',
+      plan: 'Make a 7-day study plan for this topic.',
     };
     try {
       const ctrl = new AbortController();
@@ -86,7 +86,7 @@ ${inputText.trim()}`,
       if (!text) throw new Error('shape');
       setOutput(text);
     } catch {
-      setOutput('উত্তর আনা যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করো।');
+      setOutput('Could not get an answer — check your internet and try again.');
     } finally {
       setLoading(false);
     }
@@ -107,7 +107,7 @@ ${inputText.trim()}`,
               AI Study Assistant
             </h1>
             <p className="mt-1 text-sm text-horizon-subtext">
-              Plan: <strong className="uppercase text-horizon-primary">{user?.plan || 'free'}</strong> • Premium অ্যাকাউন্টে চালু
+              Plan: <strong className="uppercase text-horizon-primary">{user?.plan || 'free'}</strong> • Active on Premium accounts
             </p>
           </div>
         </div>
@@ -175,11 +175,10 @@ ${inputText.trim()}`,
 
             {!user && (
               <p className="mt-4 text-xs text-horizon-subtext">
-                ব্যবহার করতে{' '}
                 <Link to="/auth" className="font-semibold text-horizon-primary hover:underline">
-                  লগইন করো
-                </Link>
-                ।
+                  Log in
+                </Link>{' '}
+                to use this.
               </p>
             )}
             <button
