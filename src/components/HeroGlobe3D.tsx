@@ -120,7 +120,7 @@ function makeEarthTexture(): THREE.CanvasTexture {
   COUNTRIES.forEach(([name], i) => {
     const b = BBOXES[i];
     const widthDeg = b.maxX - b.minX;
-    if (widthDeg < 14 || name === 'Antarctica') return;
+    if (widthDeg < 14 || widthDeg > 70 || name === 'Antarctica') return; // >70: antimeridian countries (Fiji, Russia) would misplace
     const cx = (((b.minX + b.maxX) / 2 + 180) / 360) * w;
     const cy = ((90 - (b.minY + b.maxY) / 2) / 180) * h;
     const size = Math.min(30, Math.max(15, widthDeg * 0.85));
@@ -131,6 +131,14 @@ function makeEarthTexture(): THREE.CanvasTexture {
     ctx.fillText(name.toUpperCase(), cx, cy);
     ctx.shadowBlur = 0;
   });
+
+  // Bangladesh name beside its land (too small for the auto label)
+  ctx.font = '700 17px Inter, sans-serif';
+  ctx.fillStyle = '#a7f3d0';
+  ctx.shadowColor = 'rgba(0,0,0,0.65)';
+  ctx.shadowBlur = 4;
+  ctx.fillText('BANGLADESH', ((93.5 + 180) / 360) * w, ((90 - 19.5) / 180) * h);
+  ctx.shadowBlur = 0;
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -201,7 +209,7 @@ const EarthScene: React.FC<{
 
   useFrame((_, delta) => {
     if (groupRef.current && !pausedRef.current) {
-      groupRef.current.rotation.y += delta * 0.12;
+      groupRef.current.rotation.y += delta * 0.09;
     }
   });
 
