@@ -264,7 +264,7 @@ export const BooksAndResearchPage: React.FC = () => {
               {!readText && !readError && <p className="text-center text-sm text-horizon-subtext">Loading book…</p>}
               {readError && <p className="text-center text-sm font-semibold text-red-600">{readError}</p>}
               {readText && readText
-                .replace(/\[Illustration[^\]]*\]/gs, '')
+                .replace(/\[Illustration[^\]]*\]/gs, '').replace(/^\s*\]\s*$/gm, '').replace(/_([^_]+)_/g, '$1')
                 .split(/\n\s*\n/).slice(0, 4000).map((para, i) => {
                   const t = para.replace(/\s+/g, ' ').trim();
                   if (!t) return null;
