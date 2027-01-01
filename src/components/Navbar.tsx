@@ -1,3 +1,4 @@
+import { LOGO_DATA_URI } from '../assets/logoData';
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -47,9 +48,7 @@ export const Navbar: React.FC = () => {
       {/* Row 1: Brand & Global Controls */}
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <div className="ai-gradient-bg ai-float flex h-8 w-8 items-center justify-center rounded-lg text-white shadow-sm">
-            <GraduationCap className="h-4 w-4" />
-          </div>
+          <img src={LOGO_DATA_URI} alt="Student Tools Global logo" className="ai-float h-9 w-9 rounded-lg object-cover shadow-sm" />
           <div className="leading-tight">
             <span className="block font-display text-sm font-bold tracking-tight text-horizon-heading sm:text-base">
               {t.brand}
