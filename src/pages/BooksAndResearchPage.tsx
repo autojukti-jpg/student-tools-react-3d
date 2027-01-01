@@ -1,218 +1,212 @@
-import React, { useState } from 'react';
-import { BookOpen, Copy, ExternalLink, Quote } from 'lucide-react';
-import { BOOK_RESOURCES } from '../data/platformData';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookMarked, BookOpen, Check, Copy, ExternalLink, Library, Search, Trash2 } from 'lucide-react';
+import { useApp } from '../context/AppContext';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
-import {
-  Badge,
-  Button,
-  Card,
-  PageContainer,
-  PageHeader,
-  inputBaseClass,
-  useToast,
-} from '../components/ui';
+
+/* Free international book library: public-domain classics from
+   Project Gutenberg + free peer-reviewed OpenStax textbooks.
+   Every link is the official source. Nothing is sold here. */
+
+interface Book {
+  id: string; title: string; author: string; year: string;
+  category: string; source: 'Project Gutenberg' | 'OpenStax';
+  url: string; about: string; emoji: string;
+}
+const G = (id: number) => `https://www.gutenberg.org/ebooks/${id}`;
+const BOOKS: Book[] = [
+  { id: 'pride', title: 'Pride and Prejudice', author: 'Jane Austen', year: '1813', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(1342), emoji: '💌', about: 'Elizabeth Bennet and Mr Darcy in the most loved English romance — perfect for IELTS-level reading practice.' },
+  { id: 'alice', title: "Alice's Adventures in Wonderland", author: 'Lewis Carroll', year: '1865', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(11), emoji: '🐰', about: 'A short, fun classic full of wordplay. Great first English book.' },
+  { id: 'sherlock', title: 'The Adventures of Sherlock Holmes', author: 'Arthur Conan Doyle', year: '1892', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(1661), emoji: '🔍', about: '12 detective stories. Easy to read one story at a time.' },
+  { id: 'frankenstein', title: 'Frankenstein', author: 'Mary Shelley', year: '1818', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(84), emoji: '🧟', about: 'The original science-fiction novel about a scientist and his creation.' },
+  { id: 'expectations', title: 'Great Expectations', author: 'Charles Dickens', year: '1861', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(1400), emoji: '🎩', about: 'Pip\'s journey from poor orphan to gentleman in Victorian London.' },
+  { id: 'tale', title: 'A Tale of Two Cities', author: 'Charles Dickens', year: '1859', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(98), emoji: '⚖️', about: 'London and Paris during the French Revolution — famous opening line in English literature.' },
+  { id: 'jane', title: 'Jane Eyre', author: 'Charlotte Brontë', year: '1847', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(1260), emoji: '🌹', about: 'An orphan girl becomes a governess and finds love and independence.' },
+  { id: 'dracula', title: 'Dracula', author: 'Bram Stoker', year: '1897', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(345), emoji: '🧛', about: 'The vampire novel that started it all, told through letters and diaries.' },
+  { id: 'dorian', title: 'The Picture of Dorian Gray', author: 'Oscar Wilde', year: '1890', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(174), emoji: '🖼️', about: 'A young man stays beautiful while his portrait grows old and ugly.' },
+  { id: 'moby', title: 'Moby Dick', author: 'Herman Melville', year: '1851', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(2701), emoji: '🐋', about: 'Captain Ahab hunts the white whale — a great American classic.' },
+  { id: 'metamorphosis', title: 'The Metamorphosis', author: 'Franz Kafka', year: '1915', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(5200), emoji: '🪲', about: 'A man wakes up as a giant insect. Short and unforgettable.' },
+  { id: 'grimm', title: "Grimms' Fairy Tales", author: 'Jacob & Wilhelm Grimm', year: '1812', category: 'Classic Fiction', source: 'Project Gutenberg', url: G(2591), emoji: '🏰', about: 'Cinderella, Snow White and more original fairy tales — easy English.' },
+  { id: 'artofwar', title: 'The Art of War', author: 'Sun Tzu', year: 'c. 500 BC', category: 'Philosophy & Strategy', source: 'Project Gutenberg', url: G(132), emoji: '♟️', about: 'Ancient strategy classic, read today by business and leadership students.' },
+  { id: 'meditations', title: 'Meditations', author: 'Marcus Aurelius', year: 'c. 180 AD', category: 'Philosophy & Strategy', source: 'Project Gutenberg', url: G(2680), emoji: '🏛️', about: 'A Roman emperor\'s private notes on staying calm and strong.' },
+  { id: 'prince', title: 'The Prince', author: 'Niccolò Machiavelli', year: '1532', category: 'Philosophy & Strategy', source: 'Project Gutenberg', url: G(1232), emoji: '👑', about: 'The famous book on power and politics.' },
+  { id: 'beowulf', title: 'Beowulf', author: 'Unknown (Old English epic)', year: 'c. 1000 AD', category: 'Philosophy & Strategy', source: 'Project Gutenberg', url: G(16328), emoji: '🐉', about: 'The oldest English epic poem — hero versus monsters.' },
+  { id: 'algebra', title: 'College Algebra 2e', author: 'OpenStax (Rice University)', year: '2021', category: 'University Textbooks', source: 'OpenStax', url: 'https://openstax.org/details/books/college-algebra-2e', emoji: '➗', about: 'Free peer-reviewed university algebra textbook with exercises.' },
+  { id: 'calculus', title: 'Calculus Volume 1', author: 'OpenStax (Rice University)', year: '2025', category: 'University Textbooks', source: 'OpenStax', url: 'https://openstax.org/details/books/calculus-volume-1', emoji: '∫', about: 'Limits, derivatives and integrals — free university textbook.' },
+  { id: 'biology', title: 'Biology 2e', author: 'OpenStax (Rice University)', year: '2018', category: 'University Textbooks', source: 'OpenStax', url: 'https://openstax.org/details/books/biology-2e', emoji: '🧬', about: 'Complete free university biology textbook.' },
+  { id: 'chemistry', title: 'Chemistry 2e', author: 'OpenStax (Rice University)', year: '2019', category: 'University Textbooks', source: 'OpenStax', url: 'https://openstax.org/details/books/chemistry-2e', emoji: '🧪', about: 'Free general chemistry textbook used by universities worldwide.' },
+  { id: 'psychology', title: 'Psychology 2e', author: 'OpenStax (Rice University)', year: '2020', category: 'University Textbooks', source: 'OpenStax', url: 'https://openstax.org/details/books/psychology-2e', emoji: '🧠', about: 'Free introduction to psychology textbook.' },
+];
+const CATS = ['ALL', 'Classic Fiction', 'Philosophy & Strategy', 'University Textbooks'];
+const cardCls = 'rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card';
+const inputCls = 'w-full rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2.5 text-sm text-horizon-text';
+const LS_KEY = 'st_my_library_v1';
 
 export const BooksAndResearchPage: React.FC = () => {
-  const { showToast } = useToast();
+  const { trackToolUsage } = useApp();
+  const [search, setSearch] = useState('');
+  const [cat, setCat] = useState('ALL');
+  const [tab, setTab] = useState<'library' | 'mine' | 'citation'>('library');
+  const [mine, setMine] = useState<Record<string, number>>(() => {
+    try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); } catch { return {}; }
+  });
+  const [notice, setNotice] = useState('');
   const [style, setStyle] = useState<'APA' | 'MLA' | 'Harvard'>('APA');
-  const [author, setAuthor] = useState('Rahman, A.');
-  const [year, setYear] = useState('2025');
-  const [title, setTitle] = useState('Machine Learning in Higher Education');
-  const [source, setSource] = useState('Journal of Educational Technology');
-  const [references, setReferences] = useState<string[]>([]);
-  const [topicField, setTopicField] = useState('Computer Science');
+  const [cAuthor, setCAuthor] = useState('Austen, J.');
+  const [cYear, setCYear] = useState('1813');
+  const [cTitle, setCTitle] = useState('Pride and Prejudice');
+  const [cSource, setCSource] = useState('Project Gutenberg');
+  const [refs, setRefs] = useState<string[]>([]);
 
-  const formattedCitation =
-    style === 'APA'
-      ? `${author} (${year}). ${title}. ${source}.`
-      : style === 'MLA'
-      ? `${author} "${title}." ${source}, ${year}.`
-      : `${author} (${year}) '${title}', ${source}.`;
+  useEffect(() => { localStorage.setItem(LS_KEY, JSON.stringify(mine)); }, [mine]);
+  const visible = useMemo(() => BOOKS.filter((b) =>
+    (cat === 'ALL' || b.category === cat)
+    && (!search.trim() || `${b.title} ${b.author}`.toLowerCase().includes(search.trim().toLowerCase()))), [cat, search]);
+  const myBooks = BOOKS.filter((b) => b.id in mine);
+  const finished = myBooks.filter((b) => mine[b.id] >= 100).length;
+  const citation = style === 'APA'
+    ? `${cAuthor} (${cYear}). ${cTitle}. ${cSource}.`
+    : style === 'MLA' ? `${cAuthor} "${cTitle}." ${cSource}, ${cYear}.`
+    : `${cAuthor} (${cYear}) '${cTitle}', ${cSource}.`;
 
-  const topicIdeas: Record<string, string[]> = {
-    'Computer Science': [
-      'Evaluating AI-assisted study tools on undergraduate retention',
-      'Low-bandwidth EdTech optimization for developing regions',
-    ],
-    Economics: [
-      'Impact of merit-based scholarships on tertiary graduation rates',
-      'Remittance flows and higher education investment in South Asia',
-    ],
-    'Public Health': [
-      'University student mental health support systems post-2025',
-      'Urban air quality awareness among campus communities',
-    ],
-  };
+  const bookCard = (b: Book) => (
+    <article key={b.id} className={`${cardCls} flex flex-col`}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-3xl" aria-hidden>{b.emoji}</span>
+        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">FREE</span>
+      </div>
+      <h2 className="mt-2 font-display text-base font-bold leading-snug text-horizon-text">{b.title}</h2>
+      <p className="text-xs font-semibold text-horizon-subtext">{b.author} • {b.year}</p>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-horizon-subtext">{b.about}</p>
+      <p className="mt-2 text-[11px] font-semibold text-horizon-subtext">{b.category} • via {b.source}</p>
+      {b.id in mine && (
+        <div className="mt-3">
+          <div className="flex items-center justify-between text-[11px] font-bold text-horizon-subtext">
+            <span>Reading progress</span><span>{mine[b.id]}%{mine[b.id] >= 100 ? ' 🏆 Finished' : ''}</span>
+          </div>
+          <input type="range" min={0} max={100} step={5} value={mine[b.id]} aria-label={`Progress for ${b.title}`}
+            onChange={(e) => setMine((m) => ({ ...m, [b.id]: +e.target.value }))}
+            className="w-full accent-violet-600" />
+        </div>
+      )}
+      <div className="mt-3 flex gap-2">
+        <a href={b.url} target="_blank" rel="noopener noreferrer" onClick={() => trackToolUsage('Book Read')}
+          className="ai-gradient-bg inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-xs font-bold text-white shadow-md shadow-violet-500/30">
+          <BookOpen className="h-4 w-4" /> Read Free <ExternalLink className="h-3 w-3" />
+        </a>
+        {b.id in mine ? (
+          <button type="button" aria-label={`Remove ${b.title} from my library`}
+            onClick={() => setMine((m) => { const n = { ...m }; delete n[b.id]; return n; })}
+            className="rounded-xl bg-red-500/10 px-3 text-red-600"><Trash2 className="h-4 w-4" /></button>
+        ) : (
+          <button type="button" onClick={() => { setMine((m) => ({ ...m, [b.id]: 0 })); setNotice(`"${b.title}" added to My Library.`); }}
+            className="inline-flex items-center gap-1 rounded-xl border border-horizon-border px-3 text-xs font-bold text-horizon-text">
+            <BookMarked className="h-4 w-4" /> Save
+          </button>
+        )}
+      </div>
+    </article>
+  );
 
   return (
     <PageTransition>
-      <SEO
-        title="Books, Admission Prep & Research Citations"
-        description="Access OpenStax & MIT textbooks, IELTS/TOEFL resources, and APA/MLA/Harvard Citation Assistant."
-        path="/books"
-      />
+      <SEO title="Free Books Library — Classics & University Textbooks"
+        description="Read free classic books from Project Gutenberg and free peer-reviewed OpenStax university textbooks. Save your library, track reading progress, and generate APA/MLA/Harvard citations."
+        path="/books" />
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <h1 className="font-display text-3xl font-extrabold text-horizon-text">Free Books <span className="ai-gradient-text">Library</span></h1>
+        <p className="mt-1 text-sm text-horizon-subtext">
+          {BOOKS.length} real free books — world classics and university textbooks from official sources. No payment, ever.
+        </p>
+        {notice && <p className="mt-3 rounded-xl bg-violet-500/10 p-3 text-xs font-semibold text-violet-700 dark:text-violet-300">{notice}</p>}
 
-      <PageContainer>
-        <PageHeader
-          badge="Open Academic Library"
-          title="Books, Admission Prep & Research Assistant"
-          description="Official textbooks (OpenStax, MIT OCW), IELTS/TOEFL resources, and academic citation tools."
-        />
-
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {BOOK_RESOURCES.map((b) => (
-            <Card key={b.id} hoverable className="flex flex-col justify-between">
-              <div>
-                <Badge variant="navy">
-                  {b.category} • {b.level}
-                </Badge>
-                <h2 className="mt-3 font-display text-base font-bold text-horizon-heading">
-                  {b.title}
-                </h2>
-                <p className="mt-0.5 text-xs text-horizon-subtext">{b.authorOrPublisher}</p>
-                <p className="mt-2 text-xs leading-relaxed text-horizon-body">{b.description}</p>
-              </div>
-              <a
-                href={b.officialUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-horizon-emerald hover:underline"
-              >
-                <BookOpen className="h-3.5 w-3.5" /> Open Official Resource{' '}
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </Card>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {([['library', '📚 Library'], ['mine', `🔖 My Library (${myBooks.length})`], ['citation', '📝 Citation Maker']] as const).map(([id, label]) => (
+            <button key={id} type="button" onClick={() => setTab(id)}
+              className={`rounded-full px-4 py-2 text-xs font-semibold transition-all ${tab === id ? 'ai-gradient-bg text-white shadow-md shadow-violet-500/30' : 'bg-horizon-surface text-horizon-subtext shadow-card hover:text-horizon-text'}`}>
+              {label}
+            </button>
           ))}
+          {finished > 0 && <span className="rounded-full bg-amber-500/15 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300">🏆 {finished} finished</span>}
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-bold text-horizon-heading">
-                APA / MLA / Harvard Citation Generator
-              </h2>
-              <div className="flex gap-1.5">
+        {tab !== 'citation' && (
+          <>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div className="relative sm:col-span-2">
+                <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-horizon-subtext" />
+                <input className={`${inputCls} pl-10`} placeholder="Search title or author…" value={search} onChange={(e) => setSearch(e.target.value)} />
+              </div>
+              <select className={inputCls} value={cat} onChange={(e) => setCat(e.target.value)}>
+                {CATS.map((c) => <option key={c} value={c}>{c === 'ALL' ? 'All categories' : c}</option>)}
+              </select>
+            </div>
+            {tab === 'mine' && myBooks.length === 0 ? (
+              <div className="mt-6 rounded-2xl border border-dashed border-horizon-border bg-horizon-surface p-8 text-center">
+                <Library className="mx-auto h-8 w-8 text-violet-400" />
+                <p className="mt-2 text-sm text-horizon-subtext">Your library is empty. Tap Save on any book to add it here and track your reading progress.</p>
+              </div>
+            ) : (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {(tab === 'mine' ? myBooks.filter((b) => visible.includes(b)) : visible).map(bookCard)}
+              </div>
+            )}
+            {visible.length === 0 && tab === 'library' && (
+              <p className="mt-6 text-center text-sm text-horizon-subtext">No books match your search.</p>
+            )}
+          </>
+        )}
+
+        {tab === 'citation' && (
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
+            <div className={cardCls}>
+              <h2 className="font-display text-lg font-bold text-horizon-text">📝 Citation Maker</h2>
+              <p className="mt-1 text-sm text-horizon-subtext">For essays and assignments. Pick a style, fill the details, copy.</p>
+              <div className="mt-3 flex gap-2">
                 {(['APA', 'MLA', 'Harvard'] as const).map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setStyle(s)}
-                    className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                      style === s
-                        ? 'bg-horizon-primary text-white'
-                        : 'bg-horizon-muted text-horizon-subtext hover:text-horizon-heading'
-                    }`}
-                  >
-                    {s}
-                  </button>
+                  <button key={s} type="button" onClick={() => setStyle(s)}
+                    className={`rounded-full px-4 py-1.5 text-xs font-bold ${style === s ? 'ai-gradient-bg text-white' : 'bg-horizon-muted text-horizon-subtext'}`}>{s}</button>
                 ))}
               </div>
-            </div>
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                value={author}
-                onChange={(e) => setAuthor(e.target.value)}
-                placeholder="Author(s)"
-                className={inputBaseClass}
-              />
-              <input
-                type="text"
-                value={year}
-                onChange={(e) => setYear(e.target.value)}
-                placeholder="Year"
-                className={inputBaseClass}
-              />
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Paper / Book Title"
-                className={`${inputBaseClass} sm:col-span-2`}
-              />
-              <input
-                type="text"
-                value={source}
-                onChange={(e) => setSource(e.target.value)}
-                placeholder="Journal / Publisher"
-                className={`${inputBaseClass} sm:col-span-2`}
-              />
-            </div>
-
-            <div className="mt-4 rounded-xl border border-horizon-border bg-horizon-bg p-4 text-xs text-horizon-heading">
-              <Quote className="mb-1 h-4 w-4 text-horizon-primary" />
-              <p className="font-medium">{formattedCitation}</p>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  navigator.clipboard?.writeText(formattedCitation);
-                  showToast('Citation copied to clipboard.');
-                }}
-              >
-                <Copy className="h-3.5 w-3.5" /> Copy Citation
-              </Button>
-              <Button
-                onClick={() => {
-                  setReferences((p) => [formattedCitation, ...p]);
-                  showToast('Saved to Reference Manager.');
-                }}
-              >
-                Save to Reference Manager
-              </Button>
-            </div>
-          </Card>
-
-          <div className="space-y-6">
-            <Card>
-              <h2 className="font-display text-lg font-bold text-horizon-heading">
-                Reference Manager ({references.length})
-              </h2>
-              {references.length === 0 ? (
-                <p className="mt-3 text-xs text-horizon-subtext">
-                  No saved citations yet. Generate a citation and click "Save to Reference Manager".
-                </p>
-              ) : (
-                <ul className="mt-3 space-y-2 text-xs text-horizon-heading">
-                  {references.map((r, i) => (
-                    <li key={i} className="rounded-xl bg-horizon-muted p-3">
-                      {r}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-
-            <Card>
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-base font-bold text-horizon-heading">
-                  Research Topic Suggestions
-                </h2>
-                <select
-                  value={topicField}
-                  onChange={(e) => setTopicField(e.target.value)}
-                  className="rounded-lg border border-horizon-border bg-horizon-bg px-2.5 py-1.5 text-xs text-horizon-heading"
-                >
-                  {Object.keys(topicIdeas).map((f) => (
-                    <option key={f} value={f}>
-                      {f}
-                    </option>
-                  ))}
-                </select>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <label className="text-xs font-bold text-horizon-subtext">Author<input className={`${inputCls} mt-1`} value={cAuthor} onChange={(e) => setCAuthor(e.target.value)} /></label>
+                <label className="text-xs font-bold text-horizon-subtext">Year<input className={`${inputCls} mt-1`} value={cYear} onChange={(e) => setCYear(e.target.value)} /></label>
+                <label className="text-xs font-bold text-horizon-subtext">Title<input className={`${inputCls} mt-1`} value={cTitle} onChange={(e) => setCTitle(e.target.value)} /></label>
+                <label className="text-xs font-bold text-horizon-subtext">Source / Publisher<input className={`${inputCls} mt-1`} value={cSource} onChange={(e) => setCSource(e.target.value)} /></label>
               </div>
-              <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs text-horizon-body">
-                {topicIdeas[topicField].map((idea) => (
-                  <li key={idea}>{idea}</li>
-                ))}
-              </ul>
-            </Card>
+              <p className="mt-4 rounded-2xl bg-horizon-muted/60 p-4 text-sm font-semibold leading-relaxed text-horizon-text">{citation}</p>
+              <div className="mt-3 flex gap-2">
+                <button type="button" onClick={() => { void navigator.clipboard?.writeText(citation); setNotice('Citation copied.'); }}
+                  className="ai-gradient-bg inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-violet-500/30">
+                  <Copy className="h-4 w-4" /> Copy
+                </button>
+                <button type="button" onClick={() => setRefs((r) => [...r, citation])}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-horizon-border px-4 py-2.5 text-xs font-bold text-horizon-text">
+                  <Check className="h-4 w-4" /> Add to Reference List
+                </button>
+              </div>
+            </div>
+            <div className={cardCls}>
+              <h2 className="font-display text-base font-bold text-horizon-text">Reference List ({refs.length})</h2>
+              {refs.length === 0
+                ? <p className="mt-2 text-sm text-horizon-subtext">Add citations and build your assignment reference list here.</p>
+                : <>
+                    <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-horizon-subtext">
+                      {refs.map((r, i) => <li key={i}>{r}</li>)}
+                    </ol>
+                    <div className="mt-4 flex gap-2">
+                      <button type="button" onClick={() => { void navigator.clipboard?.writeText(refs.join('\n')); setNotice('Reference list copied.'); }}
+                        className="ai-gradient-bg inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-violet-500/30">
+                        <Copy className="h-4 w-4" /> Copy All
+                      </button>
+                      <button type="button" onClick={() => setRefs([])}
+                        className="rounded-xl bg-red-500/10 px-4 py-2.5 text-xs font-bold text-red-600">Clear</button>
+                    </div>
+                  </>}
+            </div>
           </div>
-        </div>
-      </PageContainer>
+        )}
+      </div>
     </PageTransition>
   );
 };
