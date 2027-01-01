@@ -44,7 +44,7 @@ export const translations: Record<
   }
 > = {
   en: {
-    brand: 'Student Tools',
+    brand: 'Student Tools Global',
     tagline: 'Global Student Problem-Solving Platform',
     nav: {
       home: 'Home',

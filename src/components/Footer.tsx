@@ -11,11 +11,11 @@ export const Footer: React.FC = () => {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-horizon-primary text-white">
               <GraduationCap className="h-4 w-4" />
             </div>
-            <span className="font-display text-base font-bold text-horizon-text">Student Tools</span>
+            <span className="font-display text-base font-bold text-horizon-text">Student Tools Global</span>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-horizon-subtext">
             Global student problem-solving platform at{' '}
-            <span className="font-medium text-horizon-text">Student Tools</span> by AutoJukti. Built for
+            <span className="font-medium text-horizon-text">Student Tools Global</span> by AutoJukti. Built for
             clarity, verified resources, and academic growth.
           </p>
         </div>
@@ -57,7 +57,7 @@ export const Footer: React.FC = () => {
         </div>
       </div>
       <div className="border-t border-horizon-border py-4 text-center text-xs text-horizon-subtext">
-        © {new Date().getFullYear()} Student Tools by AutoJukti. All external links point to verified official portals.
+        © {new Date().getFullYear()} Student Tools Global by AutoJukti. All external links point to verified official portals.
       </div>
     </footer>
   );

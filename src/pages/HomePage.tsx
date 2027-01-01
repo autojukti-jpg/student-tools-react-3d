@@ -74,7 +74,7 @@ export const HomePage: React.FC = () => {
     <PageTransition>
       <SEO
         title="Home"
-        description="Student Tools by AutoJukti — Global student platform for AI study, GPA calculators, verified scholarships, IELTS prep, and career tools."
+        description="Student Tools Global by AutoJukti — international student platform for AI study, GPA calculators, verified scholarships, IELTS prep, and career tools."
         path="/"
       />
 

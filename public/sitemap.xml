@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://student.autojukti.com/</loc></url>
-  <url><loc>https://student.autojukti.com/ai-study</loc></url>
-  <url><loc>https://student.autojukti.com/calculators</loc></url>
-  <url><loc>https://student.autojukti.com/scholarships</loc></url>
-  <url><loc>https://student.autojukti.com/study-abroad</loc></url>
-  <url><loc>https://student.autojukti.com/career</loc></url>
-  <url><loc>https://student.autojukti.com/cv-builder</loc></url>
-  <url><loc>https://student.autojukti.com/books</loc></url>
-  <url><loc>https://student.autojukti.com/community</loc></url>
+  <url><loc>https://global.autojukti.com/</loc></url>
+  <url><loc>https://global.autojukti.com/ai-study</loc></url>
+  <url><loc>https://global.autojukti.com/ielts-prep</loc></url>
+  <url><loc>https://global.autojukti.com/calculators</loc></url>
+  <url><loc>https://global.autojukti.com/scholarships</loc></url>
+  <url><loc>https://global.autojukti.com/study-abroad</loc></url>
+  <url><loc>https://global.autojukti.com/career</loc></url>
+  <url><loc>https://global.autojukti.com/cv-builder</loc></url>
+  <url><loc>https://global.autojukti.com/books</loc></url>
+  <url><loc>https://global.autojukti.com/community</loc></url>
+  <url><loc>https://global.autojukti.com/dashboard</loc></url>
+  <url><loc>https://global.autojukti.com/auth</loc></url>
 </urlset>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://student.autojukti.com/sitemap.xml
+Sitemap: https://global.autojukti.com/sitemap.xml
