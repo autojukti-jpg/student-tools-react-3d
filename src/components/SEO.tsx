@@ -8,13 +8,13 @@ interface SEOProps {
 }
 
 export const SEO: React.FC<SEOProps> = ({ title, description, path = '/' }) => {
-  const fullTitle = `${title} | Student Tools`;
+  const fullTitle = `${title} | Student Tools Global`;
   const url = `https://global.autojukti.com${path}`;
 
   const schemaData = {
     '@context': 'https://schema.org',
     '@type': 'EducationalOrganization',
-    name: 'Student Tools',
+    name: 'Student Tools Global',
     url: 'https://global.autojukti.com',
     description,
   };
