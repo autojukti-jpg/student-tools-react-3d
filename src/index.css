@@ -6,38 +6,54 @@
   --bg-primary: #f8fafc;
   --bg-surface: #ffffff;
   --bg-muted: #f1f5f9;
+  --navy-deep: #0b1220;
+  --navy-primary: #173b70;
+  --brand-blue: #2563eb;
+  --brand-emerald: #10b981;
   --border-subtle: #e2e8f0;
+  --text-heading: #0f172a;
   --text-primary: #0f172a;
+  --text-body: #475569;
   --text-secondary: #64748b;
 }
 
 .dark {
-  --bg-primary: #0b1120;
+  --bg-primary: #0b1220;
   --bg-surface: #111827;
   --bg-muted: #1e293b;
+  --navy-deep: #070b14;
+  --navy-primary: #1e3a8a;
+  --brand-blue: #3b82f6;
+  --brand-emerald: #10b981;
   --border-subtle: #1f2937;
+  --text-heading: #f8fafc;
   --text-primary: #f8fafc;
+  --text-body: #cbd5e1;
   --text-secondary: #94a3b8;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: Inter, 'Noto Sans Bengali', system-ui, sans-serif;
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.22s ease, color 0.22s ease;
+  overflow-x: hidden;
 }
 
-/* Subtle 3D perspective utility for Academic Horizon cards */
+/* Focus-visible accessibility ring */
+:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+/* Subtle 3D perspective utility */
 .perspective-1000 {
   perspective: 1000px;
-}
-
-.preserve-3d {
-  transform-style: preserve-3d;
 }
 
 /* Clean print styles for CV PDF export */

@@ -2,18 +2,20 @@ import React, { Suspense, lazy } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  Award,
   BookOpen,
   Briefcase,
   Calculator,
+  CheckCircle2,
+  ExternalLink,
   FileText,
   Globe,
   GraduationCap,
+  ShieldCheck,
   Sparkles,
-  Users,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { translations } from '../data/i18n';
+import { BOOK_RESOURCES } from '../data/platformData';
 import { SEO } from '../components/SEO';
 import {
   PageTransition,
@@ -26,51 +28,45 @@ import { Badge, Button, Card, PageContainer } from '../components/ui';
 const HeroGlobe3D = lazy(() => import('../components/HeroGlobe3D'));
 
 export const HomePage: React.FC = () => {
-  const { theme, language, scholarships, announcements, savedScholarshipIds } = useApp();
+  const { language, scholarships, jobs, announcements, savedScholarshipIds } = useApp();
   const t = translations[language];
 
   const popularTools = [
     {
-      title: 'Global & BD GPA Calculator',
-      desc: 'US 4.0, UK Honours, ECTS, SSC, HSC, Diploma & BSc CGPA with configurable scales.',
+      title: 'Global & BD GPA Calculators',
+      desc: 'US 4.0, UK Honours, ECTS, SSC, HSC, Diploma & BSc CGPA with configurable grading scales.',
       to: '/calculators',
       icon: Calculator,
-      accent: 'text-horizon-primary bg-horizon-primary/10',
     },
     {
       title: 'AI Study Assistant',
-      desc: 'Summarize PDFs, generate flashcards, quizzes, study plans & topic explanations.',
+      desc: 'Summarize PDFs, generate flashcards, quizzes, study plans & structured topic explanations.',
       to: '/ai-study',
       icon: Sparkles,
-      accent: 'text-horizon-indigo bg-horizon-indigo/10',
     },
     {
       title: 'Verified Scholarship Finder',
-      desc: 'Filter by country, degree, funding type & eligibility with official links only.',
+      desc: 'Filter by country, degree, funding type & GPA eligibility with official portals only.',
       to: '/scholarships',
       icon: GraduationCap,
-      accent: 'text-horizon-emerald bg-horizon-emerald/10',
     },
     {
       title: 'ATS CV & Resume Builder',
-      desc: 'International & Bangladesh resume formats, cover letter helper & PDF export.',
+      desc: 'International & Bangladesh resume formats, cover letter draft & print-to-PDF export.',
       to: '/cv-builder',
       icon: FileText,
-      accent: 'text-amber-600 bg-amber-500/10',
     },
     {
-      title: 'IELTS, TOEFL & Study Abroad',
-      desc: '4-module exam practice, living cost estimator & verified housing directories.',
+      title: 'IELTS, TOEFL & Housing',
+      desc: '6-area language exam practice, cost estimator & verified student accommodation portals.',
       to: '/study-abroad',
       icon: Globe,
-      accent: 'text-horizon-primary bg-horizon-primary/10',
     },
     {
-      title: 'Career, Jobs & BD Govt Circulars',
-      desc: 'Internships, remote jobs, graduate roles, tracker & BPSC/Teletalk circulars.',
+      title: 'Career & BD Govt Circulars',
+      desc: 'Internships, remote jobs, graduate routes, status tracker & BPSC/Teletalk circulars.',
       to: '/career',
       icon: Briefcase,
-      accent: 'text-horizon-emerald bg-horizon-emerald/10',
     },
   ];
 
@@ -82,167 +78,150 @@ export const HomePage: React.FC = () => {
         path="/"
       />
 
+      {/* 1. Cinematic Deep-Navy 3D Globe Hero */}
+      <section className="relative overflow-hidden bg-[#0B1220] text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_75%_40%,rgba(37,99,235,0.22),transparent_60%),radial-gradient(ellipse_at_20%_80%,rgba(16,185,129,0.12),transparent_55%)]"
+        />
+
+        <PageContainer className="relative z-10 py-10 sm:py-14 lg:py-16">
+          {announcements[0] && (
+            <div className="mb-8 inline-flex max-w-full flex-wrap items-center gap-2.5 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-slate-200 backdrop-blur-sm">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="font-semibold text-white">{announcements[0].title}</span>
+              <span className="hidden text-slate-300 sm:inline">— {announcements[0].message}</span>
+            </div>
+          )}
+
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-300">
+                {t.hero.badge}
+              </p>
+              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.1]">
+                {t.hero.title}
+              </h1>
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+                {t.hero.subtitle}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link to="/dashboard">
+                  <Button className="px-5 py-3 text-sm">
+                    {t.hero.ctaPrimary}
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link
+                  to="/scholarships"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
+                >
+                  Explore Scholarships
+                </Link>
+              </div>
+
+              <div className="mt-10 grid grid-cols-3 gap-5 border-t border-white/10 pt-6">
+                <div>
+                  <p className="font-mono text-2xl font-bold text-white">{scholarships.length}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">Official Scholarship Portals</p>
+                </div>
+                <div>
+                  <p className="font-mono text-2xl font-bold text-white">{jobs.length}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">Verified Career Portals</p>
+                </div>
+                <div>
+                  <p className="font-mono text-2xl font-bold text-emerald-400">
+                    {savedScholarshipIds.length}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">Saved in Your Workspace</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6">
+              <div className="rounded-3xl border border-white/10 bg-[#0F1B33]/60 p-2 shadow-hero">
+                <Suspense fallback={<SkeletonCard className="h-[340px] border-white/10 bg-white/5" />}>
+                  <HeroGlobe3D />
+                </Suspense>
+                <p className="pb-2 text-center text-[11px] text-slate-400">
+                  Drag to explore • Live arcs connecting Dhaka with UK, Germany, US, Canada, Japan & Australia
+                </p>
+              </div>
+            </div>
+          </div>
+        </PageContainer>
+      </section>
+
       <PageContainer>
-        {/* Announcement Banner */}
-        {announcements[0] && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-horizon-border bg-horizon-surface px-4 py-3 text-xs shadow-sm">
-            <div className="flex items-center gap-2.5">
-              <Badge variant="accent">Update</Badge>
-              <span className="font-semibold text-horizon-text">{announcements[0].title}:</span>
-              <span className="text-horizon-subtext">{announcements[0].message}</span>
-            </div>
-            <Link to="/scholarships" className="font-semibold text-horizon-primary hover:underline">
-              Explore Scholarships →
-            </Link>
-          </div>
-        )}
-
-        {/* Interactive 3D Hero Section */}
-        <section className="grid items-center gap-8 rounded-3xl border border-horizon-border bg-horizon-surface p-6 shadow-card sm:p-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-horizon-border bg-horizon-muted px-3 py-1 text-xs font-semibold text-horizon-primary">
-              <Award className="h-3.5 w-3.5" />
-              {t.hero.badge}
-            </span>
-            <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-horizon-text sm:text-5xl sm:leading-[1.12]">
-              {t.hero.title}
-            </h1>
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-horizon-subtext">
-              {t.hero.subtitle}
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link to="/dashboard">
-                <Button className="px-5 py-3 text-sm">
-                  {t.hero.ctaPrimary}
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
-              <Link to="/calculators">
-                <Button variant="outline" className="px-5 py-3 text-sm">
-                  {t.hero.ctaSecondary}
-                </Button>
-              </Link>
-            </div>
-
-            {/* Real Platform State Summary */}
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-horizon-border pt-6">
-              <div>
-                <p className="font-mono text-xl font-bold text-horizon-text">
-                  {scholarships.length}
-                </p>
-                <p className="text-xs text-horizon-subtext">Verified Scholarship Portals</p>
+        {/* 2. Dual Audience Entry Pathways */}
+        <section className="grid gap-6 md:grid-cols-2">
+          <Card hoverable className="flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <Badge variant="accent">Bangladesh Pathway</Badge>
+                <BookOpen className="h-5 w-5 text-horizon-emerald" />
               </div>
-              <div>
-                <p className="font-mono text-xl font-bold text-horizon-text">10+</p>
-                <p className="text-xs text-horizon-subtext">Student Workspaces</p>
-              </div>
-              <div>
-                <p className="font-mono text-xl font-bold text-horizon-emerald">
-                  {savedScholarshipIds.length}
-                </p>
-                <p className="text-xs text-horizon-subtext">Saved in Your Workspace</p>
-              </div>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-horizon-border bg-horizon-bg/60 p-2">
-              <Suspense fallback={<SkeletonCard className="h-[340px]" />}>
-                <HeroGlobe3D isDark={theme === 'dark'} />
-              </Suspense>
-              <p className="pb-2 text-center text-[11px] text-horizon-subtext">
-                Drag to rotate • Academic links from Dhaka to global study hubs
+              <h2 className="mt-4 font-display text-xl font-bold text-horizon-heading">
+                {t.hero.bdPathTitle}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-horizon-body">
+                {t.hero.bdPathDesc}
               </p>
             </div>
-          </div>
-        </section>
-
-        {/* Dual Audience Entry Points */}
-        <section className="mt-10 grid gap-6 md:grid-cols-2">
-          <Card hoverable>
-            <div className="flex items-center justify-between">
-              <Badge variant="accent">Bangladesh Students</Badge>
-              <BookOpen className="h-5 w-5 text-horizon-emerald" />
-            </div>
-            <h2 className="mt-3 font-display text-xl font-bold text-horizon-text">
-              {t.hero.bdPathTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-horizon-subtext">
-              {t.hero.bdPathDesc}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link
-                to="/calculators"
-                className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-text hover:bg-horizon-emerald/15 hover:text-horizon-emerald"
-              >
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link to="/calculators" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
                 SSC / HSC / Diploma GPA
               </Link>
-              <Link
-                to="/career"
-                className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-text hover:bg-horizon-emerald/15 hover:text-horizon-emerald"
-              >
+              <Link to="/career" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
                 BD Govt Jobs
               </Link>
-              <Link
-                to="/books"
-                className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-text hover:bg-horizon-emerald/15 hover:text-horizon-emerald"
-              >
-                NCTB & Admission Prep
+              <Link to="/books" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
+                NCTB Books & Prep
               </Link>
             </div>
           </Card>
 
-          <Card hoverable>
-            <div className="flex items-center justify-between">
-              <Badge variant="primary">International Students</Badge>
-              <Globe className="h-5 w-5 text-horizon-primary" />
+          <Card hoverable className="flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <Badge variant="navy">International Pathway</Badge>
+                <Globe className="h-5 w-5 text-horizon-navy-mid dark:text-blue-400" />
+              </div>
+              <h2 className="mt-4 font-display text-xl font-bold text-horizon-heading">
+                {t.hero.globalPathTitle}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-horizon-body">
+                {t.hero.globalPathDesc}
+              </p>
             </div>
-            <h2 className="mt-3 font-display text-xl font-bold text-horizon-text">
-              {t.hero.globalPathTitle}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-horizon-subtext">
-              {t.hero.globalPathDesc}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link
-                to="/scholarships"
-                className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-text hover:bg-horizon-primary/15 hover:text-horizon-primary"
-              >
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Link to="/scholarships" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
                 Global Scholarships
               </Link>
-              <Link
-                to="/study-abroad"
-                className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-text hover:bg-horizon-primary/15 hover:text-horizon-primary"
-              >
-                IELTS & TOEFL + Housing
+              <Link to="/study-abroad" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
+                IELTS & Housing
               </Link>
-              <Link
-                to="/calculators"
-                className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-text hover:bg-horizon-primary/15 hover:text-horizon-primary"
-              >
+              <Link to="/calculators" className="rounded-lg bg-horizon-muted px-3 py-1.5 text-xs font-semibold text-horizon-heading hover:text-horizon-primary">
                 US / UK / ECTS CGPA
               </Link>
             </div>
           </Card>
         </section>
 
-        {/* Popular Tools Grid */}
-        <section className="mt-12">
-          <div className="flex items-end justify-between">
+        {/* 3. Core Student Tools */}
+        <section className="mt-14">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
-              <h2 className="font-display text-2xl font-bold text-horizon-text">
+              <p className="text-xs font-semibold uppercase tracking-wider text-horizon-primary">
+                Unified Platform
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-horizon-heading">
                 Core Student Workspaces
               </h2>
-              <p className="mt-1 text-sm text-horizon-subtext">
-                Built for speed, accuracy, and everyday university life.
-              </p>
             </div>
-            <Link
-              to="/community"
-              className="hidden items-center gap-1.5 text-xs font-semibold text-horizon-primary hover:underline sm:inline-flex"
-            >
-              <Users className="h-4 w-4" /> Join Community
+            <Link to="/dashboard" className="text-xs font-semibold text-horizon-primary hover:underline">
+              Open My Dashboard →
             </Link>
           </div>
 
@@ -254,18 +233,18 @@ export const HomePage: React.FC = () => {
                   <Card hoverable className="h-full">
                     <Link to={tool.to} className="flex h-full flex-col justify-between">
                       <div>
-                        <div className={`inline-flex rounded-xl p-2.5 ${tool.accent}`}>
+                        <div className="inline-flex rounded-xl bg-horizon-muted p-2.5 text-horizon-primary">
                           <Icon className="h-5 w-5" />
                         </div>
-                        <h3 className="mt-4 font-display text-lg font-bold text-horizon-text">
+                        <h3 className="mt-4 font-display text-base font-bold text-horizon-heading">
                           {tool.title}
                         </h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-horizon-subtext">
+                        <p className="mt-1.5 text-sm leading-relaxed text-horizon-body">
                           {tool.desc}
                         </p>
                       </div>
-                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-horizon-primary">
-                        Open Tool <ArrowRight className="h-3.5 w-3.5" />
+                      <span className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-horizon-primary">
+                        Open Workspace <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </Link>
                   </Card>
@@ -273,6 +252,193 @@ export const HomePage: React.FC = () => {
               );
             })}
           </StaggerGrid>
+        </section>
+
+        {/* 4. Featured Scholarships Preview */}
+        <section className="mt-14">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-horizon-emerald">
+                Verified Official Links
+              </p>
+              <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-horizon-heading">
+                Featured Scholarships
+              </h2>
+            </div>
+            <Link to="/scholarships" className="text-xs font-semibold text-horizon-primary hover:underline">
+              View All ({scholarships.length}) →
+            </Link>
+          </div>
+          <div className="mt-6 grid gap-5 md:grid-cols-3">
+            {scholarships.slice(0, 3).map((s) => (
+              <Card key={s.id} hoverable className="flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge variant="navy">{s.country} • {s.degreeLevel}</Badge>
+                    <Badge variant="accent">{s.fundingType}</Badge>
+                  </div>
+                  <h3 className="mt-3 font-display text-base font-bold text-horizon-heading">
+                    {s.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-horizon-subtext">{s.provider}</p>
+                </div>
+                <a
+                  href={s.officialUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-horizon-primary hover:underline"
+                >
+                  Official Portal <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* 5. AI Study Workspace Preview */}
+        <section className="mt-14 rounded-3xl border border-horizon-border bg-horizon-surface p-6 shadow-card sm:p-10">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <Badge variant="primary">AI Study Architecture</Badge>
+              <h2 className="mt-3 font-display text-2xl font-bold tracking-tight text-horizon-heading sm:text-3xl">
+                Turn Lecture Notes into Summaries, Flashcards & Study Plans
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-horizon-body">
+                Upload study text securely and connect your own backend AI proxy endpoint — API keys
+                are never stored or exposed in browser code.
+              </p>
+              <ul className="mt-5 space-y-2 text-xs text-horizon-body">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> AI Study Tutor & Topic Explainer
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> Flashcards, Quizzes & 7-Day Plans
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-horizon-emerald" /> Server-side proxy ready (`VITE_AI_PROXY_URL`)
+                </li>
+              </ul>
+              <Link to="/ai-study" className="mt-6 inline-block">
+                <Button variant="navy">
+                  Launch AI Study Workspace <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+            <div className="rounded-2xl border border-horizon-border bg-horizon-bg p-5 lg:col-span-6">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-horizon-subtext">
+                Workspace Preview
+              </p>
+              <div className="mt-3 space-y-2.5 text-xs">
+                <div className="rounded-xl border border-horizon-border bg-horizon-surface p-3.5">
+                  <p className="font-semibold text-horizon-heading">1. Source Document</p>
+                  <p className="mt-1 text-horizon-subtext">Upload `.txt`, `.md`, or `.pdf` lecture material.</p>
+                </div>
+                <div className="rounded-xl border border-horizon-border bg-horizon-surface p-3.5">
+                  <p className="font-semibold text-horizon-heading">2. Structured Output</p>
+                  <p className="mt-1 text-horizon-subtext">Generate active-recall flashcards, notes, and practice quizzes.</p>
+                </div>
+                <div className="rounded-xl border border-horizon-border bg-horizon-surface p-3.5">
+                  <p className="font-semibold text-horizon-heading">3. Study Plan</p>
+                  <p className="mt-1 text-horizon-subtext">Track deadlines directly in your Personalized Dashboard.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 6. Career & Educational Resources Preview */}
+        <section className="mt-14 grid gap-8 lg:grid-cols-2">
+          <div>
+            <div className="flex items-end justify-between">
+              <h2 className="font-display text-xl font-bold text-horizon-heading">
+                Career & Internship Portals
+              </h2>
+              <Link to="/career" className="text-xs font-semibold text-horizon-primary hover:underline">
+                Explore All →
+              </Link>
+            </div>
+            <div className="mt-4 space-y-3">
+              {jobs.slice(0, 3).map((j) => (
+                <Card key={j.id} hoverable className="p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <Badge variant={j.type === 'BD Govt Job' ? 'accent' : 'primary'}>
+                        {j.country} • {j.type}
+                      </Badge>
+                      <h3 className="mt-1.5 text-sm font-bold text-horizon-heading">{j.title}</h3>
+                      <p className="text-xs text-horizon-subtext">{j.organization}</p>
+                    </div>
+                    <a
+                      href={j.officialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${j.title}`}
+                      className="rounded-lg border border-horizon-border p-2 text-horizon-primary hover:bg-horizon-muted"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="flex items-end justify-between">
+              <h2 className="font-display text-xl font-bold text-horizon-heading">
+                Open Educational Resources
+              </h2>
+              <Link to="/books" className="text-xs font-semibold text-horizon-primary hover:underline">
+                Browse Library →
+              </Link>
+            </div>
+            <div className="mt-4 space-y-3">
+              {BOOK_RESOURCES.slice(0, 3).map((b) => (
+                <Card key={b.id} hoverable className="p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <Badge variant="navy">{b.category}</Badge>
+                      <h3 className="mt-1.5 text-sm font-bold text-horizon-heading">{b.title}</h3>
+                      <p className="text-xs text-horizon-subtext">{b.authorOrPublisher}</p>
+                    </div>
+                    <a
+                      href={b.officialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={`Open ${b.title}`}
+                      className="rounded-lg border border-horizon-border p-2 text-horizon-emerald hover:bg-horizon-muted"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                    </a>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 7. Trust & Verification Statement */}
+        <section className="mt-14 rounded-2xl border border-horizon-border bg-horizon-muted/70 p-6 sm:p-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3.5">
+              <div className="rounded-xl bg-horizon-surface p-2.5 text-horizon-emerald shadow-sm">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="font-display text-base font-bold text-horizon-heading">
+                  Built on Verified Sources — Zero Fake Data
+                </h2>
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-horizon-body">
+                  Every scholarship, government job circular, textbook, and housing directory links
+                  directly to its official institutional portal. Cost-of-living figures are clearly
+                  labeled as planning estimates.
+                </p>
+              </div>
+            </div>
+            <Link to="/auth" className="shrink-0">
+              <Button variant="outline">View Free & Premium Plans</Button>
+            </Link>
+          </div>
         </section>
       </PageContainer>
     </PageTransition>

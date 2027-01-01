@@ -3,8 +3,18 @@ import { BookOpen, Copy, ExternalLink, Quote } from 'lucide-react';
 import { BOOK_RESOURCES } from '../data/platformData';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
+import {
+  Badge,
+  Button,
+  Card,
+  PageContainer,
+  PageHeader,
+  inputBaseClass,
+  useToast,
+} from '../components/ui';
 
 export const BooksAndResearchPage: React.FC = () => {
+  const { showToast } = useToast();
   const [style, setStyle] = useState<'APA' | 'MLA' | 'Harvard'>('APA');
   const [author, setAuthor] = useState('Rahman, A.');
   const [year, setYear] = useState('2025');
@@ -43,49 +53,43 @@ export const BooksAndResearchPage: React.FC = () => {
         path="/books"
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <h1 className="font-display text-3xl font-bold text-horizon-text">
-          Books, Admission Prep & Research Assistant
-        </h1>
-        <p className="mt-1 text-sm text-horizon-subtext">
-          Official textbooks (NCTB, OpenStax, MIT OCW), Bangladesh admission resources, and academic citation tools.
-        </p>
+      <PageContainer>
+        <PageHeader
+          badge="Open Academic Library"
+          title="Books, Admission Prep & Research Assistant"
+          description="Official textbooks (NCTB, OpenStax, MIT OCW), Bangladesh admission resources, and academic citation tools."
+        />
 
-        {/* Books & Courses Directory */}
-        <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {BOOK_RESOURCES.map((b) => (
-            <div
-              key={b.id}
-              className="flex flex-col justify-between rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card"
-            >
+            <Card key={b.id} hoverable className="flex flex-col justify-between">
               <div>
-                <span className="rounded-md bg-horizon-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-horizon-primary">
+                <Badge variant="navy">
                   {b.category} • {b.level}
-                </span>
-                <h2 className="mt-3 font-display text-base font-bold text-horizon-text">
+                </Badge>
+                <h2 className="mt-3 font-display text-base font-bold text-horizon-heading">
                   {b.title}
                 </h2>
-                <p className="text-xs text-horizon-subtext">{b.authorOrPublisher}</p>
-                <p className="mt-2 text-xs leading-relaxed text-horizon-subtext">{b.description}</p>
+                <p className="mt-0.5 text-xs text-horizon-subtext">{b.authorOrPublisher}</p>
+                <p className="mt-2 text-xs leading-relaxed text-horizon-body">{b.description}</p>
               </div>
               <a
                 href={b.officialUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-horizon-emerald hover:underline"
+                className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-horizon-emerald hover:underline"
               >
                 <BookOpen className="h-3.5 w-3.5" /> Open Official Resource{' '}
                 <ExternalLink className="h-3 w-3" />
               </a>
-            </div>
+            </Card>
           ))}
         </div>
 
-        {/* Research & Citation Assistant */}
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-horizon-text">
+          <Card>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-display text-lg font-bold text-horizon-heading">
                 APA / MLA / Harvard Citation Generator
               </h2>
               <div className="flex gap-1.5">
@@ -97,7 +101,7 @@ export const BooksAndResearchPage: React.FC = () => {
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
                       style === s
                         ? 'bg-horizon-primary text-white'
-                        : 'bg-horizon-muted text-horizon-text'
+                        : 'bg-horizon-muted text-horizon-subtext hover:text-horizon-heading'
                     }`}
                   >
                     {s}
@@ -112,57 +116,60 @@ export const BooksAndResearchPage: React.FC = () => {
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="Author(s)"
-                className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
+                className={inputBaseClass}
               />
               <input
                 type="text"
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
                 placeholder="Year"
-                className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
+                className={inputBaseClass}
               />
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Paper / Book Title"
-                className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text sm:col-span-2"
+                className={`${inputBaseClass} sm:col-span-2`}
               />
               <input
                 type="text"
                 value={source}
                 onChange={(e) => setSource(e.target.value)}
                 placeholder="Journal / Publisher"
-                className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text sm:col-span-2"
+                className={`${inputBaseClass} sm:col-span-2`}
               />
             </div>
 
-            <div className="mt-4 rounded-xl bg-horizon-muted p-4 text-xs text-horizon-text">
+            <div className="mt-4 rounded-xl border border-horizon-border bg-horizon-bg p-4 text-xs text-horizon-heading">
               <Quote className="mb-1 h-4 w-4 text-horizon-primary" />
               <p className="font-medium">{formattedCitation}</p>
             </div>
 
-            <div className="mt-3 flex gap-2">
-              <button
-                type="button"
-                onClick={() => navigator.clipboard?.writeText(formattedCitation)}
-                className="inline-flex items-center gap-1 rounded-lg border border-horizon-border px-3 py-1.5 text-xs font-semibold text-horizon-text"
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  navigator.clipboard?.writeText(formattedCitation);
+                  showToast('Citation copied to clipboard.');
+                }}
               >
-                <Copy className="h-3.5 w-3.5" /> Copy
-              </button>
-              <button
-                type="button"
-                onClick={() => setReferences((p) => [formattedCitation, ...p])}
-                className="rounded-lg bg-horizon-primary px-3 py-1.5 text-xs font-semibold text-white"
+                <Copy className="h-3.5 w-3.5" /> Copy Citation
+              </Button>
+              <Button
+                onClick={() => {
+                  setReferences((p) => [formattedCitation, ...p]);
+                  showToast('Saved to Reference Manager.');
+                }}
               >
                 Save to Reference Manager
-              </button>
+              </Button>
             </div>
-          </div>
+          </Card>
 
           <div className="space-y-6">
-            <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
-              <h2 className="font-display text-lg font-bold text-horizon-text">
+            <Card>
+              <h2 className="font-display text-lg font-bold text-horizon-heading">
                 Reference Manager ({references.length})
               </h2>
               {references.length === 0 ? (
@@ -170,25 +177,25 @@ export const BooksAndResearchPage: React.FC = () => {
                   No saved citations yet. Generate a citation and click "Save to Reference Manager".
                 </p>
               ) : (
-                <ul className="mt-3 space-y-2 text-xs text-horizon-text">
+                <ul className="mt-3 space-y-2 text-xs text-horizon-heading">
                   {references.map((r, i) => (
-                    <li key={i} className="rounded-lg bg-horizon-muted p-2.5">
+                    <li key={i} className="rounded-xl bg-horizon-muted p-3">
                       {r}
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
+            </Card>
 
-            <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-base font-bold text-horizon-text">
+            <Card>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-base font-bold text-horizon-heading">
                   Research Topic Suggestions
                 </h2>
                 <select
                   value={topicField}
                   onChange={(e) => setTopicField(e.target.value)}
-                  className="rounded-lg border border-horizon-border bg-horizon-bg px-2.5 py-1 text-xs text-horizon-text"
+                  className="rounded-lg border border-horizon-border bg-horizon-bg px-2.5 py-1.5 text-xs text-horizon-heading"
                 >
                   {Object.keys(topicIdeas).map((f) => (
                     <option key={f} value={f}>
@@ -197,15 +204,15 @@ export const BooksAndResearchPage: React.FC = () => {
                   ))}
                 </select>
               </div>
-              <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs text-horizon-subtext">
+              <ul className="mt-3 list-disc space-y-1.5 pl-4 text-xs text-horizon-body">
                 {topicIdeas[topicField].map((idea) => (
                   <li key={idea}>{idea}</li>
                 ))}
               </ul>
-            </div>
+            </Card>
           </div>
         </div>
-      </div>
+      </PageContainer>
     </PageTransition>
   );
 };

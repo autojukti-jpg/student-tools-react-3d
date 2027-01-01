@@ -1,52 +1,90 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { AppProvider } from './context/AppContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
+import { PageContainer, ToastProvider } from './components/ui';
+import { SkeletonCard } from './components/MotionPrimitives';
 import { HomePage } from './pages/HomePage';
-import { CalculatorsPage } from './pages/CalculatorsPage';
-import { ScholarshipsPage } from './pages/ScholarshipsPage';
-import { AIStudyPage } from './pages/AIStudyPage';
-import { StudyAbroadPage } from './pages/StudyAbroadPage';
-import { CareerPage } from './pages/CareerPage';
-import { CVBuilderPage } from './pages/CVBuilderPage';
-import { BooksAndResearchPage } from './pages/BooksAndResearchPage';
-import { CommunityPage } from './pages/CommunityPage';
-import { DashboardPage } from './pages/DashboardPage';
-import { AuthPage } from './pages/AuthPage';
-import { AdminPage } from './pages/AdminPage';
+
+// Code-split secondary routes for faster initial load & Core Web Vitals
+const AIStudyPage = lazy(() =>
+  import('./pages/AIStudyPage').then((m) => ({ default: m.AIStudyPage }))
+);
+const CalculatorsPage = lazy(() =>
+  import('./pages/CalculatorsPage').then((m) => ({ default: m.CalculatorsPage }))
+);
+const ScholarshipsPage = lazy(() =>
+  import('./pages/ScholarshipsPage').then((m) => ({ default: m.ScholarshipsPage }))
+);
+const StudyAbroadPage = lazy(() =>
+  import('./pages/StudyAbroadPage').then((m) => ({ default: m.StudyAbroadPage }))
+);
+const CareerPage = lazy(() =>
+  import('./pages/CareerPage').then((m) => ({ default: m.CareerPage }))
+);
+const CVBuilderPage = lazy(() =>
+  import('./pages/CVBuilderPage').then((m) => ({ default: m.CVBuilderPage }))
+);
+const BooksAndResearchPage = lazy(() =>
+  import('./pages/BooksAndResearchPage').then((m) => ({ default: m.BooksAndResearchPage }))
+);
+const CommunityPage = lazy(() =>
+  import('./pages/CommunityPage').then((m) => ({ default: m.CommunityPage }))
+);
+const DashboardPage = lazy(() =>
+  import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+
+const RouteFallback = () => (
+  <PageContainer>
+    <div className="space-y-4">
+      <SkeletonCard className="h-24" />
+      <div className="grid gap-4 md:grid-cols-2">
+        <SkeletonCard className="h-48" />
+        <SkeletonCard className="h-48" />
+      </div>
+    </div>
+  </PageContainer>
+);
 
 export const App: React.FC = () => {
   return (
     <HelmetProvider>
       <MotionConfig reducedMotion="user">
         <AppProvider>
-          <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <div className="flex min-h-screen flex-col bg-horizon-bg text-horizon-text">
-              <Navbar />
-              <main className="flex-1">
-                <AnimatePresence mode="wait">
-                  <Routes>
-                    <Route path="/" element={<HomePage />} />
-                    <Route path="/ai-study" element={<AIStudyPage />} />
-                    <Route path="/calculators" element={<CalculatorsPage />} />
-                    <Route path="/scholarships" element={<ScholarshipsPage />} />
-                    <Route path="/study-abroad" element={<StudyAbroadPage />} />
-                    <Route path="/career" element={<CareerPage />} />
-                    <Route path="/cv-builder" element={<CVBuilderPage />} />
-                    <Route path="/books" element={<BooksAndResearchPage />} />
-                    <Route path="/community" element={<CommunityPage />} />
-                    <Route path="/dashboard" element={<DashboardPage />} />
-                    <Route path="/auth" element={<AuthPage />} />
-                    <Route path="/admin" element={<AdminPage />} />
-                  </Routes>
-                </AnimatePresence>
-              </main>
-              <Footer />
-            </div>
-          </BrowserRouter>
+          <ToastProvider>
+            <BrowserRouter basename={import.meta.env.BASE_URL}>
+              <div className="flex min-h-screen flex-col bg-horizon-bg text-horizon-text">
+                <Navbar />
+                <main className="flex-1">
+                  <Suspense fallback={<RouteFallback />}>
+                    <AnimatePresence mode="wait">
+                      <Routes>
+                        <Route path="/" element={<HomePage />} />
+                        <Route path="/ai-study" element={<AIStudyPage />} />
+                        <Route path="/calculators" element={<CalculatorsPage />} />
+                        <Route path="/scholarships" element={<ScholarshipsPage />} />
+                        <Route path="/study-abroad" element={<StudyAbroadPage />} />
+                        <Route path="/career" element={<CareerPage />} />
+                        <Route path="/cv-builder" element={<CVBuilderPage />} />
+                        <Route path="/books" element={<BooksAndResearchPage />} />
+                        <Route path="/community" element={<CommunityPage />} />
+                        <Route path="/dashboard" element={<DashboardPage />} />
+                        <Route path="/auth" element={<AuthPage />} />
+                        <Route path="/admin" element={<AdminPage />} />
+                      </Routes>
+                    </AnimatePresence>
+                  </Suspense>
+                </main>
+                <Footer />
+              </div>
+            </BrowserRouter>
+          </ToastProvider>
         </AppProvider>
       </MotionConfig>
     </HelmetProvider>

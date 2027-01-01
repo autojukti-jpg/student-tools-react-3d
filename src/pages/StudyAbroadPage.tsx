@@ -1,8 +1,27 @@
 import React, { useState } from 'react';
-import { BookOpen, CheckCircle, ExternalLink, Headphones, Home, Mic, PenTool, ShieldAlert } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  ExternalLink,
+  Headphones,
+  Home,
+  Mic,
+  PenTool,
+  ShieldAlert,
+} from 'lucide-react';
 import { RENTAL_SAFETY_CHECKLIST, VERIFIED_HOUSING_DIRECTORIES } from '../data/platformData';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
+import {
+  Badge,
+  Button,
+  Card,
+  PageContainer,
+  PageHeader,
+  SectionTabs,
+  inputBaseClass,
+  useToast,
+} from '../components/ui';
 
 const IELTS_MODULES = {
   Reading: {
@@ -35,8 +54,11 @@ const IELTS_MODULES = {
 };
 
 export const StudyAbroadPage: React.FC = () => {
+  const { showToast } = useToast();
   const [section, setSection] = useState<'ielts' | 'housing'>('ielts');
-  const [moduleTab, setModuleTab] = useState<'Reading' | 'Listening' | 'Writing' | 'Speaking' | 'Vocabulary' | 'Grammar'>('Reading');
+  const [moduleTab, setModuleTab] = useState<
+    'Reading' | 'Listening' | 'Writing' | 'Speaking' | 'Vocabulary' | 'Grammar'
+  >('Reading');
   const [selectedOpt, setSelectedOpt] = useState<number | null>(null);
   const [writingText, setWritingText] = useState('');
   const [completedModules, setCompletedModules] = useState<string[]>([]);
@@ -44,57 +66,44 @@ export const StudyAbroadPage: React.FC = () => {
 
   const markComplete = (mod: string) => {
     setCompletedModules((prev) => (prev.includes(mod) ? prev : [...prev, mod]));
+    showToast(`${mod} practice progress saved.`);
   };
 
   const filteredHousing = VERIFIED_HOUSING_DIRECTORIES.filter(
     (h) => housingCountry === 'ALL' || h.country === housingCountry
   );
 
+  const progressPct = Math.round((completedModules.length / 6) * 100);
+
   return (
     <PageTransition>
       <SEO
         title="Study Abroad, IELTS/TOEFL & Housing"
-        description="IELTS & TOEFL 4-module practice, vocabulary & grammar drills, and verified international student housing directories with rental safety checklist."
+        description="IELTS & TOEFL 6-area practice with progress tracking, and verified international student housing directories with a rental safety checklist."
         path="/study-abroad"
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <h1 className="font-display text-3xl font-bold text-horizon-text">
-          Study Abroad Hub: IELTS/TOEFL & Verified Housing
-        </h1>
-        <p className="mt-1 text-sm text-horizon-subtext">
-          Prepare for language exams and explore official student accommodation portals safely.
-        </p>
+      <PageContainer>
+        <PageHeader
+          badge="International Preparation"
+          title="Study Abroad: IELTS/TOEFL & Verified Housing"
+          description="Practice core language exam skills and discover official university housing portals safely before relocating."
+        />
 
-        <div className="mt-6 flex gap-2 border-b border-horizon-border pb-3">
-          <button
-            type="button"
-            onClick={() => setSection('ielts')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold ${
-              section === 'ielts'
-                ? 'bg-horizon-primary text-white'
-                : 'bg-horizon-surface text-horizon-subtext'
-            }`}
-          >
-            <BookOpen className="h-4 w-4" /> IELTS & TOEFL Practice
-          </button>
-          <button
-            type="button"
-            onClick={() => setSection('housing')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold ${
-              section === 'housing'
-                ? 'bg-horizon-primary text-white'
-                : 'bg-horizon-surface text-horizon-subtext'
-            }`}
-          >
-            <Home className="h-4 w-4" /> Accommodation Finder
-          </button>
-        </div>
+        <SectionTabs
+          layoutId="study-abroad-tabs"
+          active={section}
+          onChange={setSection}
+          tabs={[
+            { id: 'ielts', label: 'IELTS & TOEFL Practice', icon: BookOpen },
+            { id: 'housing', label: 'Verified Accommodation', icon: Home },
+          ]}
+        />
 
         {section === 'ielts' && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card lg:col-span-2">
-              <div className="flex flex-wrap gap-2">
+          <div className="grid gap-6 lg:grid-cols-3">
+            <Card className="lg:col-span-2">
+              <div className="flex flex-wrap gap-2 border-b border-horizon-border pb-4">
                 {(['Reading', 'Listening', 'Writing', 'Speaking', 'Vocabulary', 'Grammar'] as const).map(
                   (m) => (
                     <button
@@ -104,10 +113,10 @@ export const StudyAbroadPage: React.FC = () => {
                         setModuleTab(m);
                         setSelectedOpt(null);
                       }}
-                      className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                      className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         moduleTab === m
-                          ? 'bg-horizon-indigo text-white'
-                          : 'bg-horizon-muted text-horizon-text'
+                          ? 'bg-[#173B70] text-white'
+                          : 'bg-horizon-muted text-horizon-subtext hover:text-horizon-heading'
                       }`}
                     >
                       {m}
@@ -122,34 +131,40 @@ export const StudyAbroadPage: React.FC = () => {
                 moduleTab === 'Grammar') && (
                 <div className="mt-5">
                   <div className="flex items-center gap-2 text-xs font-semibold text-horizon-primary">
-                    {moduleTab === 'Listening' ? <Headphones className="h-4 w-4" /> : <BookOpen className="h-4 w-4" />}
+                    {moduleTab === 'Listening' ? (
+                      <Headphones className="h-4 w-4" />
+                    ) : (
+                      <BookOpen className="h-4 w-4" />
+                    )}
                     {moduleTab} Drill
                   </div>
-                  <p className="mt-3 rounded-xl bg-horizon-muted p-4 text-sm leading-relaxed text-horizon-text">
+                  <p className="mt-3 rounded-xl border border-horizon-border bg-horizon-bg p-4 text-sm leading-relaxed text-horizon-heading">
                     {IELTS_MODULES[moduleTab].prompt}
                   </p>
-                  <div className="mt-4 space-y-2">
-                    {IELTS_MODULES[moduleTab].options.map((opt, idx) => (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => {
-                          setSelectedOpt(idx);
-                          if (idx === IELTS_MODULES[moduleTab].answerIndex) {
-                            markComplete(moduleTab);
-                          }
-                        }}
-                        className={`block w-full rounded-xl border px-4 py-2.5 text-left text-xs font-medium ${
-                          selectedOpt === idx
-                            ? idx === IELTS_MODULES[moduleTab].answerIndex
-                              ? 'border-horizon-emerald bg-horizon-emerald/10 text-horizon-emerald'
-                              : 'border-red-500 bg-red-500/10 text-red-500'
-                            : 'border-horizon-border bg-horizon-bg text-horizon-text hover:border-horizon-primary'
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    ))}
+                  <div className="mt-4 space-y-2.5">
+                    {IELTS_MODULES[moduleTab].options.map((opt, idx) => {
+                      const isPicked = selectedOpt === idx;
+                      const isRight = idx === IELTS_MODULES[moduleTab].answerIndex;
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => {
+                            setSelectedOpt(idx);
+                            if (isRight) markComplete(moduleTab);
+                          }}
+                          className={`block w-full rounded-xl border px-4 py-3 text-left text-xs font-medium transition-colors ${
+                            isPicked
+                              ? isRight
+                                ? 'border-horizon-emerald bg-horizon-emerald/10 text-emerald-700 dark:text-emerald-400'
+                                : 'border-red-500 bg-red-500/10 text-red-600'
+                              : 'border-horizon-border bg-horizon-surface text-horizon-heading hover:border-horizon-primary'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               )}
@@ -159,95 +174,97 @@ export const StudyAbroadPage: React.FC = () => {
                   <div className="flex items-center gap-2 text-xs font-semibold text-horizon-primary">
                     <PenTool className="h-4 w-4" /> IELTS Writing Task 2 / TOEFL Independent Essay
                   </div>
-                  <p className="mt-2 text-xs text-horizon-subtext">
-                    Topic: Some universities require students to study abroad for one semester. Discuss the advantages and disadvantages. (Aim for 250+ words)
+                  <p className="mt-2 text-xs leading-relaxed text-horizon-body">
+                    Topic: Some universities require students to study abroad for one semester.
+                    Discuss the advantages and disadvantages. (Target: 250+ words)
                   </p>
                   <textarea
-                    rows={7}
+                    rows={8}
                     value={writingText}
                     onChange={(e) => setWritingText(e.target.value)}
                     placeholder="Write your academic essay here..."
-                    className="mt-3 w-full rounded-xl border border-horizon-border bg-horizon-bg p-3 text-sm text-horizon-text"
+                    className={`${inputBaseClass} mt-3 text-sm leading-relaxed`}
                   />
-                  <div className="mt-2 flex items-center justify-between text-xs text-horizon-subtext">
+                  <div className="mt-3 flex items-center justify-between text-xs text-horizon-subtext">
                     <span>
                       Word count:{' '}
-                      <strong className="font-mono text-horizon-text">
+                      <strong className="font-mono text-horizon-heading">
                         {writingText.trim() ? writingText.trim().split(/\s+/).length : 0}
                       </strong>
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => markComplete('Writing')}
-                      className="rounded-lg bg-horizon-emerald px-3 py-1.5 font-semibold text-white"
-                    >
+                    <Button variant="secondary" onClick={() => markComplete('Writing')}>
                       Save Progress
-                    </button>
+                    </Button>
                   </div>
                 </div>
               )}
 
               {moduleTab === 'Speaking' && (
-                <div className="mt-5 space-y-3">
+                <div className="mt-5 space-y-4">
                   <div className="flex items-center gap-2 text-xs font-semibold text-horizon-primary">
                     <Mic className="h-4 w-4" /> Speaking Part 2 Cue Card
                   </div>
-                  <div className="rounded-xl bg-horizon-muted p-4 text-sm text-horizon-text">
-                    <p className="font-semibold">Describe an academic subject you find fascinating.</p>
-                    <ul className="mt-2 list-disc pl-5 text-xs text-horizon-subtext">
+                  <div className="rounded-xl border border-horizon-border bg-horizon-bg p-5 text-sm text-horizon-heading">
+                    <p className="font-semibold">
+                      Describe an academic subject you find fascinating.
+                    </p>
+                    <ul className="mt-2.5 list-disc space-y-1 pl-5 text-xs text-horizon-body">
                       <li>What the subject is and when you first studied it</li>
                       <li>Why it interests you</li>
                       <li>How it connects to your future career goals</li>
                     </ul>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => markComplete('Speaking')}
-                    className="rounded-lg bg-horizon-emerald px-4 py-2 text-xs font-semibold text-white"
-                  >
-                    Mark Speaking Practice Done
-                  </button>
+                  <Button variant="secondary" onClick={() => markComplete('Speaking')}>
+                    Mark Speaking Practice Complete
+                  </Button>
                 </div>
               )}
-            </div>
+            </Card>
 
-            <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
-              <h2 className="font-display text-base font-bold text-horizon-text">
-                Practice Progress
+            <Card className="h-fit">
+              <h2 className="font-display text-base font-bold text-horizon-heading">
+                Session Progress
               </h2>
               <p className="mt-1 text-xs text-horizon-subtext">
-                Completed modules in this session: {completedModules.length} / 6
+                {completedModules.length} of 6 modules completed ({progressPct}%)
               </p>
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-horizon-muted">
+                <div
+                  className="h-full rounded-full bg-horizon-emerald transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
               <div className="mt-4 space-y-2">
                 {['Reading', 'Listening', 'Writing', 'Speaking', 'Vocabulary', 'Grammar'].map((m) => (
                   <div
                     key={m}
-                    className="flex items-center justify-between rounded-lg bg-horizon-muted px-3 py-2 text-xs"
+                    className="flex items-center justify-between rounded-xl bg-horizon-muted px-3.5 py-2 text-xs"
                   >
-                    <span className="text-horizon-text">{m}</span>
+                    <span className="font-medium text-horizon-heading">{m}</span>
                     {completedModules.includes(m) ? (
-                      <CheckCircle className="h-4 w-4 text-horizon-emerald" />
+                      <CheckCircle2 className="h-4 w-4 text-horizon-emerald" />
                     ) : (
-                      <span className="text-horizon-subtext">Pending</span>
+                      <span className="text-[11px] text-horizon-subtext">Pending</span>
                     )}
                   </div>
                 ))}
               </div>
-            </div>
+            </Card>
           </div>
         )}
 
         {section === 'housing' && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-6 lg:grid-cols-3">
             <div className="space-y-4 lg:col-span-2">
-              <div className="flex items-center justify-between">
-                <h2 className="font-display text-lg font-bold text-horizon-text">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-bold text-horizon-heading">
                   Verified Student Housing Directories
                 </h2>
                 <select
+                  aria-label="Filter Housing by Country"
                   value={housingCountry}
                   onChange={(e) => setHousingCountry(e.target.value)}
-                  className="rounded-lg border border-horizon-border bg-horizon-surface px-3 py-1.5 text-xs text-horizon-text"
+                  className="rounded-xl border border-horizon-border bg-horizon-surface px-3.5 py-2 text-xs font-medium text-horizon-heading"
                 >
                   <option value="ALL">All Countries</option>
                   <option value="DE">Germany</option>
@@ -257,54 +274,51 @@ export const StudyAbroadPage: React.FC = () => {
                 </select>
               </div>
               {filteredHousing.map((h) => (
-                <div
-                  key={h.id}
-                  className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card"
-                >
+                <Card key={h.id} hoverable>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-md bg-horizon-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-horizon-primary">
+                    <Badge variant="navy">
                       {h.country} • {h.type}
-                    </span>
+                    </Badge>
                     <span className="font-mono text-xs font-semibold text-horizon-emerald">
                       {h.estimatedMonthlyRange}
                     </span>
                   </div>
-                  <h3 className="mt-2 font-display text-base font-bold text-horizon-text">
+                  <h3 className="mt-3 font-display text-base font-bold text-horizon-heading">
                     {h.name}
                   </h3>
-                  <p className="text-xs text-horizon-subtext">Cities: {h.city}</p>
-                  <p className="mt-2 text-xs text-horizon-subtext">{h.notes}</p>
+                  <p className="mt-0.5 text-xs text-horizon-subtext">Cities: {h.city}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-horizon-body">{h.notes}</p>
                   <a
                     href={h.officialUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-horizon-primary hover:underline"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-horizon-primary hover:underline"
                   >
                     Visit Official Housing Portal <ExternalLink className="h-3.5 w-3.5" />
                   </a>
-                </div>
+                </Card>
               ))}
             </div>
 
-            <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
+            <Card className="h-fit">
               <div className="flex items-center gap-2 text-amber-600">
                 <ShieldAlert className="h-5 w-5" />
-                <h3 className="font-display text-base font-bold text-horizon-text">
+                <h3 className="font-display text-base font-bold text-horizon-heading">
                   Rental Safety Checklist
                 </h3>
               </div>
-              <ul className="mt-4 space-y-3 text-xs leading-relaxed text-horizon-subtext">
+              <ul className="mt-4 space-y-3 text-xs leading-relaxed text-horizon-body">
                 {RENTAL_SAFETY_CHECKLIST.map((tip, i) => (
-                  <li key={i} className="flex gap-2">
+                  <li key={i} className="flex gap-2.5">
                     <span className="font-mono font-bold text-horizon-primary">{i + 1}.</span>
                     <span>{tip}</span>
                   </li>
                 ))}
               </ul>
-            </div>
+            </Card>
           </div>
         )}
-      </div>
+      </PageContainer>
     </PageTransition>
   );
 };
