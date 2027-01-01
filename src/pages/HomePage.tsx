@@ -33,7 +33,7 @@ export const HomePage: React.FC = () => {
 
   const popularTools = [
     {
-      title: 'Global & BD GPA Calculators',
+      title: 'Global GPA & CGPA Calculators',
       desc: 'US 4.0, UK Honours, ECTS, Canada & India GPA scales with a target CGPA planner.',
       to: '/calculators',
       icon: Calculator,
@@ -64,7 +64,7 @@ export const HomePage: React.FC = () => {
     },
     {
       title: 'Career & Internships Worldwide',
-      desc: 'Internships, remote jobs, graduate routes, status tracker & BPSC/Teletalk circulars.',
+      desc: 'Internships, remote jobs, graduate routes and application tracker on official portals worldwide.',
       to: '/career',
       icon: Briefcase,
     },

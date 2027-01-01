@@ -14,7 +14,7 @@ import { PageTransition } from '../components/MotionPrimitives';
    6 templates, accent colors, fonts, photo, dynamic sections with
    add/remove/reorder, skills with levels, languages, projects,
    certifications, awards, volunteer, references, personal details
-   (BD format), live A4 preview with zoom, completeness meter, ATS
+   (international format), live A4 preview with zoom, completeness meter, ATS
    score + job-description keyword match, summary/bullet helpers,
    cover letter generator, autosave draft, account save, and export
    to PDF (print), Word (.doc), TXT and JSON (with JSON import). */
