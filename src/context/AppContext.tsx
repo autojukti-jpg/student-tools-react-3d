@@ -327,7 +327,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           .select('id,user_id,author_name,category,title,body,accepted_answer_id,created_at')
           .order('created_at', { ascending: false })
           .limit(100),
-        Promise.resolve({ data: null }), // foreign site: shared BD announcement must not show here
+        Promise.resolve({ data: null as { value: string } | null }), // foreign site: shared BD announcement must not show here
       ]);
       if (!alive) return;
       const list = (qs || []) as Array<Record<string, string>>;
