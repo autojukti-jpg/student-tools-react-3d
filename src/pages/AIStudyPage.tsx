@@ -27,21 +27,26 @@ const LEVELS = ['High School', 'Undergraduate', 'Masters', 'PhD', 'IELTS / TOEFL
 const SUBJECTS = ['Mathematics', 'Physics', 'Chemistry', 'Biology', 'Computer Science', 'English / IELTS', 'History', 'Business', 'Medicine', 'Engineering'];
 
 const INSTRUCTIONS: Record<AiMode, string> = {
-  tutor: 'Explain this topic step by step in clear, simple English, with examples and a short recap at the end.',
-  simple: 'Explain this in very simple English, like teaching a 12-year-old. Use a real-life analogy.',
-  summary: 'Summarize the text below. Start with a 3-line summary, then list the key points.',
-  notes: 'Make organized exam revision notes from the topic/text below: headings, bullet points, key formulas/definitions, and 5 likely exam questions.',
-  flashcards: 'Make 10 flashcards from the topic/text below. Format each exactly as:\nQ: question\nA: answer\n(one blank line between cards, no numbering)',
-  quiz: 'Make a 10-question MCQ practice quiz from the topic/text below. Each question with options A-D. Put the answer key at the very end under heading "Answer Key".',
-  plan: 'Make a realistic day-by-day study plan for this goal, with daily topics, practice tasks and revision days.',
-  ielts: 'You are an IELTS examiner. Give band scores (Task Response, Coherence, Vocabulary, Grammar), point out mistakes with corrections, and show one improved paragraph. Be honest, do not inflate the band.',
+  tutor: 'MODE: AI TUTOR. Teach the topic below step by step like a patient teacher: start with a one-line idea, then numbered steps with examples, then a short recap and one practice question. Do not ask the student for more text; teach from what is given.',
+  simple: 'MODE: EXPLAIN SIMPLY. Explain the topic below in very simple words with one real-life analogy, as if teaching a 12-year-old. Short sentences. No jargon without explaining it.',
+  summary: 'MODE: SUMMARIZER. Summarize ONLY the text below: first a 3-line summary, then "Key Points" bullet list, then "Important Terms" if any. Do not add information that is not in the text.',
+  notes: 'MODE: EXAM NOTES. Turn the topic/text below into revision notes: headings, bullet points, definitions/formulas in bold, a "Remember This" box, and 5 likely exam questions with short answers.',
+  flashcards: 'MODE: FLASHCARDS. Make exactly 10 flashcards from the topic/text below. Format each card exactly as:\nQ: question\nA: answer\nOne blank line between cards. No numbering, no introduction, nothing else.',
+  quiz: 'MODE: QUIZ MAKER. Make exactly 10 MCQ questions from the topic/text below, options A-D each. Do not mark answers inside the questions. At the very end add heading "Answer Key" with 1-A, 2-B style answers and one-line reasons.',
+  plan: 'MODE: STUDY PLAN. Make a realistic day-by-day study plan for the goal below: a table or list by day with topic, practice task and time, plus revision days and a final self-test. Start from Day 1.',
+  ielts: 'MODE: IELTS WRITING EXAMINER. Assess the essay below: overall band, four criteria bands (Task Response, Coherence and Cohesion, Lexical Resource, Grammar), main mistakes with corrections, and one improved paragraph. Be honest, never inflate. If the text is too short to assess, say exactly what is missing and give a model paragraph on a common IELTS topic instead of only asking for more text.',
 };
 
 interface HistoryItem { id: string; mode: AiMode; subject: string; level: string; input: string; output: string; at: string }
 
 const renderRich = (text: string) => text.split('\n').map((line, i) => {
-  const bold = (s: string) => s.split(/\*\*(.+?)\*\*/g).map((part, j) =>
-    j % 2 ? <strong key={j} className="text-horizon-text">{part}</strong> : <span key={j}>{part}</span>);
+  const bold = (s: string) => s.split(/(\*\*.+?\*\*|\*[^*]+?\*)/g).map((part, j) => {
+    if (part.startsWith('**') && part.endsWith('**'))
+      return <strong key={j} className="text-horizon-text">{part.slice(2, -2)}</strong>;
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2)
+      return <em key={j}>{part.slice(1, -1)}</em>;
+    return <span key={j}>{part}</span>;
+  });
   const t = line.trim();
   if (!t) return <div key={i} className="h-2" />;
   if (/^#{1,3}\s/.test(t)) return <h3 key={i} className="mt-4 font-display text-base font-bold text-horizon-text">{bold(t.replace(/^#{1,3}\s/, ''))}</h3>;
