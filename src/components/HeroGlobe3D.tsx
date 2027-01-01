@@ -105,24 +105,6 @@ const AcademicGlobeScene: React.FC<{ isDark: boolean }> = ({ isDark }) => {
               </mesh>
             );
           })}
-
-          {/* Floating Educational Satellite Elements */}
-          {[
-            [2.15, 0.55, 0.3],
-            [-2.05, -0.45, 0.65],
-            [0.35, 2.05, -0.55],
-          ].map((pos, idx) => (
-            <Float key={idx} speed={1.8 + idx * 0.3} floatIntensity={0.35}>
-              <mesh position={pos as [number, number, number]} rotation={[0.4, 0.6, 0.2]}>
-                <boxGeometry args={[0.16, 0.11, 0.04]} />
-                <meshStandardMaterial
-                  color={idx === 0 ? '#10B981' : idx === 1 ? '#2563EB' : '#F59E0B'}
-                  roughness={0.35}
-                  metalness={0.2}
-                />
-              </mesh>
-            </Float>
-          ))}
         </group>
       </Float>
       <OrbitControls enableZoom={false} enablePan={false} />

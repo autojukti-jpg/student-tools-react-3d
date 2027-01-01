@@ -4,6 +4,7 @@ import { Calendar, CheckCircle2, Plus, Star, Target } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SEO } from '../components/SEO';
 import { PageTransition } from '../components/MotionPrimitives';
+import { PageContainer, PageHeader, StatCard } from '../components/ui';
 
 export const DashboardPage: React.FC = () => {
   const {
@@ -43,52 +44,30 @@ export const DashboardPage: React.FC = () => {
         path="/dashboard"
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-horizon-text">
-              Welcome, {user?.name || 'Guest Student'}
-            </h1>
-            <p className="mt-1 text-sm text-horizon-subtext">
-              Country: <strong>{country}</strong> • Plan:{' '}
-              <strong className="uppercase text-horizon-primary">{user?.plan || 'free'}</strong> •{' '}
-              {user?.university || 'Personalize your profile in Account'}
-            </p>
-          </div>
-          <Link
-            to="/auth"
-            className="rounded-xl border border-horizon-border bg-horizon-surface px-4 py-2 text-xs font-semibold text-horizon-text hover:border-horizon-primary"
-          >
-            Edit Profile & Plan
-          </Link>
-        </div>
+      <PageContainer>
+        <PageHeader
+          badge={`${country} • ${(user?.plan || 'free').toUpperCase()} PLAN`}
+          title={`Welcome, ${user?.name || 'Guest Student'}`}
+          description={user?.university || 'Personalize your academic profile, deadlines, and saved opportunities.'}
+          actions={
+            <Link
+              to="/auth"
+              className="rounded-xl border border-horizon-border bg-horizon-surface px-4 py-2 text-xs font-semibold text-horizon-text hover:border-horizon-primary"
+            >
+              Edit Profile & Plan
+            </Link>
+          }
+        />
 
         {/* Real Metrics Summary */}
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Saved Scholarships</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-horizon-primary">
-              {savedScholarships.length}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Tracked Applications</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-horizon-emerald">
-              {trackedJobs.length}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Assignments Completed</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-horizon-text">
-              {completedCount} / {assignments.length}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card">
-            <p className="text-xs text-horizon-subtext">Saved GPA Records</p>
-            <p className="mt-1 font-mono text-2xl font-bold text-horizon-indigo">
-              {gpaHistory.length}
-            </p>
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Saved Scholarships" value={savedScholarships.length} tone="primary" />
+          <StatCard label="Tracked Applications" value={trackedJobs.length} tone="accent" />
+          <StatCard
+            label="Assignments Completed"
+            value={`${completedCount} / ${assignments.length}`}
+          />
+          <StatCard label="Saved GPA Records" value={gpaHistory.length} tone="primary" />
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-3">
@@ -321,7 +300,7 @@ export const DashboardPage: React.FC = () => {
             )}
           </div>
         </div>
-      </div>
+      </PageContainer>
     </PageTransition>
   );
 };

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import {
   BookOpen,
   Briefcase,
@@ -119,24 +120,38 @@ export const Navbar: React.FC = () => {
       </div>
 
       {/* Desktop 10-item Navigation Bar */}
-      <nav className="hidden border-t border-horizon-border/70 bg-horizon-surface/70 lg:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 py-1.5 sm:px-6">
+      <nav className="hidden border-t border-horizon-border/70 bg-horizon-surface/80 lg:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-1 overflow-x-auto px-4 py-1.5 sm:px-6 lg:px-8">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={({ isActive }) =>
-                  `flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'bg-horizon-primary/10 text-horizon-primary'
-                      : 'text-horizon-subtext hover:bg-horizon-muted hover:text-horizon-text'
-                  }`
-                }
+                end={item.to === '/'}
+                className="relative whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium"
               >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{item.label}</span>
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-pill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-lg bg-horizon-primary/10"
+                      />
+                    )}
+                    <span
+                      className={`relative z-10 flex items-center gap-1.5 transition-colors ${
+                        isActive
+                          ? 'font-semibold text-horizon-primary'
+                          : 'text-horizon-subtext hover:text-horizon-text'
+                      }`}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      <span>{item.label}</span>
+                    </span>
+                  </>
+                )}
               </NavLink>
             );
           })}

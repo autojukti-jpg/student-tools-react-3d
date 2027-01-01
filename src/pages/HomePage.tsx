@@ -12,7 +12,6 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useApp } from '../context/AppContext';
 import { translations } from '../data/i18n';
 import { SEO } from '../components/SEO';
@@ -21,8 +20,8 @@ import {
   SkeletonCard,
   StaggerGrid,
   StaggerItem,
-  TiltCard3D,
 } from '../components/MotionPrimitives';
+import { Badge, Button, Card, PageContainer } from '../components/ui';
 
 const HeroGlobe3D = lazy(() => import('../components/HeroGlobe3D'));
 
@@ -83,15 +82,13 @@ export const HomePage: React.FC = () => {
         path="/"
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-12">
+      <PageContainer>
         {/* Announcement Banner */}
         {announcements[0] && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-horizon-border bg-horizon-surface px-4 py-2.5 text-xs shadow-sm">
-            <div className="flex items-center gap-2">
-              <span className="rounded-md bg-horizon-emerald/15 px-2 py-0.5 font-semibold text-horizon-emerald">
-                Update
-              </span>
-              <span className="font-medium text-horizon-text">{announcements[0].title}:</span>
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-horizon-border bg-horizon-surface px-4 py-3 text-xs shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <Badge variant="accent">Update</Badge>
+              <span className="font-semibold text-horizon-text">{announcements[0].title}:</span>
               <span className="text-horizon-subtext">{announcements[0].message}</span>
             </div>
             <Link to="/scholarships" className="font-semibold text-horizon-primary hover:underline">
@@ -115,26 +112,20 @@ export const HomePage: React.FC = () => {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Link
-                  to="/dashboard"
-                  className="inline-flex items-center gap-2 rounded-xl bg-horizon-primary px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700"
-                >
+              <Link to="/dashboard">
+                <Button className="px-5 py-3 text-sm">
                   {t.hero.ctaPrimary}
                   <ArrowRight className="h-4 w-4" />
-                </Link>
-              </motion.div>
-              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.98 }}>
-                <Link
-                  to="/calculators"
-                  className="inline-flex items-center gap-2 rounded-xl border border-horizon-border bg-horizon-muted px-5 py-3 text-sm font-semibold text-horizon-text hover:border-horizon-primary"
-                >
+                </Button>
+              </Link>
+              <Link to="/calculators">
+                <Button variant="outline" className="px-5 py-3 text-sm">
                   {t.hero.ctaSecondary}
-                </Link>
-              </motion.div>
+                </Button>
+              </Link>
             </div>
 
-            {/* Real Platform State Summary (No fake stats) */}
+            {/* Real Platform State Summary */}
             <div className="mt-8 grid grid-cols-3 gap-4 border-t border-horizon-border pt-6">
               <div>
                 <p className="font-mono text-xl font-bold text-horizon-text">
@@ -144,7 +135,7 @@ export const HomePage: React.FC = () => {
               </div>
               <div>
                 <p className="font-mono text-xl font-bold text-horizon-text">10+</p>
-                <p className="text-xs text-horizon-subtext">Integrated Student Workspaces</p>
+                <p className="text-xs text-horizon-subtext">Student Workspaces</p>
               </div>
               <div>
                 <p className="font-mono text-xl font-bold text-horizon-emerald">
@@ -167,19 +158,19 @@ export const HomePage: React.FC = () => {
           </div>
         </section>
 
-        {/* Dual Audience Entry Points: Bangladesh & International */}
+        {/* Dual Audience Entry Points */}
         <section className="mt-10 grid gap-6 md:grid-cols-2">
-          <TiltCard3D className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
+          <Card hoverable>
             <div className="flex items-center justify-between">
-              <span className="rounded-lg bg-horizon-emerald/15 px-3 py-1 text-xs font-semibold text-horizon-emerald">
-                Bangladesh Students
-              </span>
+              <Badge variant="accent">Bangladesh Students</Badge>
               <BookOpen className="h-5 w-5 text-horizon-emerald" />
             </div>
             <h2 className="mt-3 font-display text-xl font-bold text-horizon-text">
               {t.hero.bdPathTitle}
             </h2>
-            <p className="mt-2 text-sm text-horizon-subtext">{t.hero.bdPathDesc}</p>
+            <p className="mt-2 text-sm leading-relaxed text-horizon-subtext">
+              {t.hero.bdPathDesc}
+            </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 to="/calculators"
@@ -200,19 +191,19 @@ export const HomePage: React.FC = () => {
                 NCTB & Admission Prep
               </Link>
             </div>
-          </TiltCard3D>
+          </Card>
 
-          <TiltCard3D className="rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
+          <Card hoverable>
             <div className="flex items-center justify-between">
-              <span className="rounded-lg bg-horizon-primary/15 px-3 py-1 text-xs font-semibold text-horizon-primary">
-                International Students
-              </span>
+              <Badge variant="primary">International Students</Badge>
               <Globe className="h-5 w-5 text-horizon-primary" />
             </div>
             <h2 className="mt-3 font-display text-xl font-bold text-horizon-text">
               {t.hero.globalPathTitle}
             </h2>
-            <p className="mt-2 text-sm text-horizon-subtext">{t.hero.globalPathDesc}</p>
+            <p className="mt-2 text-sm leading-relaxed text-horizon-subtext">
+              {t.hero.globalPathDesc}
+            </p>
             <div className="mt-5 flex flex-wrap gap-2">
               <Link
                 to="/scholarships"
@@ -233,10 +224,10 @@ export const HomePage: React.FC = () => {
                 US / UK / ECTS CGPA
               </Link>
             </div>
-          </TiltCard3D>
+          </Card>
         </section>
 
-        {/* Popular Tools Grid with Staggered Animations & 3D Tilt */}
+        {/* Popular Tools Grid */}
         <section className="mt-12">
           <div className="flex items-end justify-between">
             <div>
@@ -247,7 +238,10 @@ export const HomePage: React.FC = () => {
                 Built for speed, accuracy, and everyday university life.
               </p>
             </div>
-            <Link to="/community" className="hidden items-center gap-1 text-xs font-semibold text-horizon-primary sm:inline-flex">
+            <Link
+              to="/community"
+              className="hidden items-center gap-1.5 text-xs font-semibold text-horizon-primary hover:underline sm:inline-flex"
+            >
               <Users className="h-4 w-4" /> Join Community
             </Link>
           </div>
@@ -257,7 +251,7 @@ export const HomePage: React.FC = () => {
               const Icon = tool.icon;
               return (
                 <StaggerItem key={tool.title}>
-                  <TiltCard3D className="h-full rounded-2xl border border-horizon-border bg-horizon-surface p-5 shadow-card transition-shadow hover:shadow-card-hover">
+                  <Card hoverable className="h-full">
                     <Link to={tool.to} className="flex h-full flex-col justify-between">
                       <div>
                         <div className={`inline-flex rounded-xl p-2.5 ${tool.accent}`}>
@@ -274,13 +268,13 @@ export const HomePage: React.FC = () => {
                         Open Tool <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </Link>
-                  </TiltCard3D>
+                  </Card>
                 </StaggerItem>
               );
             })}
           </StaggerGrid>
         </section>
-      </div>
+      </PageContainer>
     </PageTransition>
   );
 };

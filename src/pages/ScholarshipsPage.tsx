@@ -2,7 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Bell, Bookmark, CheckCircle2, ExternalLink, Search, ShieldCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { SEO } from '../components/SEO';
-import { PageTransition, StaggerGrid, StaggerItem, TiltCard3D } from '../components/MotionPrimitives';
+import { PageTransition, StaggerGrid, StaggerItem } from '../components/MotionPrimitives';
+import { Badge, Card, PageContainer, PageHeader, inputBaseClass } from '../components/ui';
 
 export const ScholarshipsPage: React.FC = () => {
   const { scholarships, savedScholarshipIds, toggleSaveScholarship, trackToolUsage } = useApp();
@@ -41,75 +42,74 @@ export const ScholarshipsPage: React.FC = () => {
         path="/scholarships"
       />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-horizon-text">
-              Verified Scholarship Finder
-            </h1>
-            <p className="mt-1 text-sm text-horizon-subtext">
-              Official government & institutional portals only — zero fake scholarships or unverified links.
-            </p>
-          </div>
-          <div className="flex items-center gap-2 rounded-xl border border-horizon-border bg-horizon-surface px-3 py-2 text-xs">
-            <ShieldCheck className="h-4 w-4 text-horizon-emerald" />
-            <span className="text-horizon-subtext">Eligibility GPA Check:</span>
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              max="5"
-              value={myGpa}
-              onChange={(e) => setMyGpa(Number(e.target.value))}
-              className="w-16 rounded-md border border-horizon-border bg-horizon-bg px-2 py-1 font-mono font-semibold text-horizon-text"
-            />
-          </div>
-        </div>
+      <PageContainer>
+        <PageHeader
+          badge="Official Portals Only"
+          title="Verified Scholarship Finder"
+          description="Discover funded opportunities for Bangladeshi and international students with direct official links and eligibility checks."
+          actions={
+            <div className="flex items-center gap-2 rounded-xl border border-horizon-border bg-horizon-surface px-3.5 py-2 text-xs shadow-sm">
+              <ShieldCheck className="h-4 w-4 text-horizon-emerald" />
+              <span className="text-horizon-subtext">My GPA:</span>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="5"
+                value={myGpa}
+                onChange={(e) => setMyGpa(Number(e.target.value))}
+                className="w-16 rounded-lg border border-horizon-border bg-horizon-bg px-2 py-1 font-mono font-semibold text-horizon-text"
+              />
+            </div>
+          }
+        />
 
-        {/* Filters */}
-        <div className="mt-6 grid gap-3 rounded-2xl border border-horizon-border bg-horizon-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-5">
-          <div className="relative lg:col-span-2">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-horizon-subtext" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search scholarship, provider, or subject..."
-              className="w-full rounded-xl border border-horizon-border bg-horizon-bg py-2 pl-9 pr-3 text-xs text-horizon-text"
-            />
+        {/* Unified Filter Bar */}
+        <Card className="p-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="relative lg:col-span-2">
+              <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-horizon-subtext" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search scholarship, provider, or subject..."
+                className={`${inputBaseClass} pl-10`}
+              />
+            </div>
+            <select
+              value={countryFilter}
+              onChange={(e) => setCountryFilter(e.target.value)}
+              className={inputBaseClass}
+            >
+              <option value="ALL">All Countries</option>
+              <option value="BD">Bangladesh</option>
+              <option value="UK">United Kingdom</option>
+              <option value="DE">Germany / EU</option>
+              <option value="US">United States</option>
+              <option value="JP">Japan</option>
+            </select>
+            <select
+              value={degreeFilter}
+              onChange={(e) => setDegreeFilter(e.target.value)}
+              className={inputBaseClass}
+            >
+              <option value="ALL">All Degrees</option>
+              <option value="Undergraduate">Undergraduate</option>
+              <option value="Masters">Masters</option>
+              <option value="PhD">PhD</option>
+            </select>
+            <select
+              value={fundingFilter}
+              onChange={(e) => setFundingFilter(e.target.value)}
+              className={inputBaseClass}
+            >
+              <option value="ALL">All Funding Types</option>
+              <option value="Fully Funded">Fully Funded</option>
+              <option value="Partially Funded">Partially Funded</option>
+            </select>
           </div>
-          <select
-            value={countryFilter}
-            onChange={(e) => setCountryFilter(e.target.value)}
-            className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
-          >
-            <option value="ALL">All Countries</option>
-            <option value="BD">Bangladesh</option>
-            <option value="UK">United Kingdom</option>
-            <option value="DE">Germany / EU</option>
-            <option value="US">United States</option>
-            <option value="JP">Japan</option>
-          </select>
-          <select
-            value={degreeFilter}
-            onChange={(e) => setDegreeFilter(e.target.value)}
-            className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
-          >
-            <option value="ALL">All Degrees</option>
-            <option value="Undergraduate">Undergraduate</option>
-            <option value="Masters">Masters</option>
-            <option value="PhD">PhD</option>
-          </select>
-          <select
-            value={fundingFilter}
-            onChange={(e) => setFundingFilter(e.target.value)}
-            className="rounded-xl border border-horizon-border bg-horizon-bg px-3 py-2 text-xs text-horizon-text"
-          >
-            <option value="ALL">All Funding Types</option>
-            <option value="Fully Funded">Fully Funded</option>
-            <option value="Partially Funded">Partially Funded</option>
-          </select>
-        </div>
+        </Card>
 
         {/* Results */}
         <StaggerGrid className="mt-6 grid gap-5 md:grid-cols-2">
@@ -119,21 +119,15 @@ export const ScholarshipsPage: React.FC = () => {
             const hasReminder = reminders.includes(s.id);
             return (
               <StaggerItem key={s.id}>
-                <TiltCard3D className="flex h-full flex-col justify-between rounded-2xl border border-horizon-border bg-horizon-surface p-6 shadow-card">
+                <Card hoverable className="flex h-full flex-col justify-between">
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap gap-1.5">
-                        <span className="rounded-md bg-horizon-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-horizon-primary">
+                        <Badge variant="primary">
                           {s.country} • {s.degreeLevel}
-                        </span>
-                        <span className="rounded-md bg-horizon-emerald/15 px-2.5 py-0.5 text-[11px] font-semibold text-horizon-emerald">
-                          {s.fundingType}
-                        </span>
-                        {s.isBangladeshFocused && (
-                          <span className="rounded-md bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600">
-                            Bangladesh Focus
-                          </span>
-                        )}
+                        </Badge>
+                        <Badge variant="accent">{s.fundingType}</Badge>
+                        {s.isBangladeshFocused && <Badge variant="warning">Bangladesh Focus</Badge>}
                       </div>
                       <span
                         className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
@@ -162,7 +156,7 @@ export const ScholarshipsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => toggleSaveScholarship(s.id)}
-                        className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold ${
                           isSaved
                             ? 'bg-horizon-primary text-white'
                             : 'bg-horizon-muted text-horizon-text'
@@ -174,7 +168,7 @@ export const ScholarshipsPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => toggleReminder(s.id)}
-                        className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold ${
+                        className={`inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs font-semibold ${
                           hasReminder
                             ? 'bg-amber-500/20 text-amber-600'
                             : 'bg-horizon-muted text-horizon-subtext'
@@ -188,17 +182,17 @@ export const ScholarshipsPage: React.FC = () => {
                       href={s.officialUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-horizon-emerald px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-horizon-emerald px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-600"
                     >
                       Official Portal <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </div>
-                </TiltCard3D>
+                </Card>
               </StaggerItem>
             );
           })}
         </StaggerGrid>
-      </div>
+      </PageContainer>
     </PageTransition>
   );
 };
