@@ -46,11 +46,11 @@ export const Navbar: React.FC = () => {
   return (
     <header className="no-print sticky top-0 z-50 border-b border-horizon-border bg-horizon-surface/95 backdrop-blur-md">
       {/* Row 1: Brand & Global Controls */}
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
-          <img src={LOGO_DATA_URI} alt="Student Tools Global logo" className="ai-float h-9 w-9 rounded-lg object-cover shadow-sm" />
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-6 lg:px-8">
+        <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+          <img src={LOGO_DATA_URI} alt="Student Tools Global logo" className="ai-float h-8 w-8 shrink-0 rounded-lg object-cover shadow-sm sm:h-9 sm:w-9" />
           <div className="leading-tight">
-            <span className="block font-display text-sm font-bold tracking-tight text-horizon-heading sm:text-base">
+            <span className="block whitespace-nowrap font-display text-[13px] font-bold tracking-tight text-horizon-heading min-[400px]:text-sm sm:text-base">
               {t.brand}
             </span>
             <span className="hidden text-[10px] text-horizon-subtext sm:block">
@@ -60,12 +60,12 @@ export const Navbar: React.FC = () => {
         </Link>
 
         {/* Compact Right Controls */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <select
             aria-label="Select Country"
             value={country}
             onChange={(e) => setCountry(e.target.value as CountryCode)}
-            className="h-8 rounded-lg border border-horizon-border bg-horizon-muted px-2 text-xs font-medium text-horizon-heading focus:outline-none focus:ring-2 focus:ring-horizon-primary/30"
+            className="h-9 max-w-[96px] rounded-lg border border-horizon-border bg-horizon-muted px-1.5 text-xs font-medium text-horizon-heading focus:outline-none focus:ring-2 focus:ring-horizon-primary/30 sm:h-8 sm:max-w-none sm:px-2"
           >
             {COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
@@ -78,7 +78,7 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-horizon-border bg-horizon-muted text-horizon-heading transition-colors hover:border-horizon-primary"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-horizon-border bg-horizon-muted text-horizon-heading transition-colors hover:border-horizon-primary sm:h-8 sm:w-8"
             aria-label="Toggle Light/Dark Mode"
           >
             {theme === 'light' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
@@ -104,10 +104,10 @@ export const Navbar: React.FC = () => {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-horizon-border text-horizon-heading lg:hidden"
+            className="ai-gradient-bg flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-md lg:hidden"
             aria-label="Toggle Navigation"
           >
-            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
