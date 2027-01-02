@@ -17,10 +17,10 @@ export const Footer: React.FC = () => {
             clarity, verified resources, and academic growth.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <a href="https://www.facebook.com/atuojukt" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white" style={{ background: '#1877F2' }}>
+            <a href="https://www.facebook.com/profile.php?id=61598056629935" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white" style={{ background: '#1877F2' }}>
               <img src="https://cdn.simpleicons.org/facebook/white" alt="" className="h-4 w-4" /> Facebook
             </a>
-            <a href="https://m.me/atuojukt" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white" style={{ background: 'linear-gradient(135deg,#00B2FF,#006AFF)' }}>
+            <a href="https://m.me/61598056629935" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-white" style={{ background: 'linear-gradient(135deg,#00B2FF,#006AFF)' }}>
               <img src="https://cdn.simpleicons.org/messenger/white" alt="" className="h-4 w-4" /> Messenger
             </a>
           </div>

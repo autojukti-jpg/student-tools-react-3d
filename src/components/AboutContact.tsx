@@ -32,7 +32,7 @@ const SERVICES = [
 // Real brand logos for each app (Simple Icons CDN), brand-colour tiles.
 const CHANNELS = [
   { label: 'Email', value: 'autojukti@gmail.com', href: 'mailto:autojukti@gmail.com', logo: 'https://cdn.simpleicons.org/gmail', bg: '#ffffff', ring: true },
-  { label: 'Messenger', value: 'm.me/atuojukt', href: 'https://m.me/atuojukt', logo: 'https://cdn.simpleicons.org/messenger/white', bg: 'linear-gradient(135deg,#00B2FF,#006AFF)' },
+  { label: 'Messenger', value: 'Autojukti Bd', href: 'https://m.me/61598056629935', logo: 'https://cdn.simpleicons.org/messenger/white', bg: 'linear-gradient(135deg,#00B2FF,#006AFF)' },
   { label: 'Facebook', value: 'Autojukti Bd', href: 'https://www.facebook.com/profile.php?id=61598056629935', logo: 'https://cdn.simpleicons.org/facebook/white', bg: '#1877F2' },
   { label: 'YouTube', value: '@AutoJukti', href: 'https://www.youtube.com/@AutoJukti', logo: 'https://cdn.simpleicons.org/youtube/white', bg: '#FF0000' },
   { label: 'LinkedIn', value: 'AutoJukti', href: 'https://www.linkedin.com/company/autojukti', logo: null, bg: '#0A66C2' },
