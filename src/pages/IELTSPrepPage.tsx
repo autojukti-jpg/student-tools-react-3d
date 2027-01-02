@@ -42,7 +42,8 @@ function parseTest(text: string): { passage: string; questions: Mcq[] } {
     const am = b.match(/ANSWER:\s*([A-D])/i);
     if (options.length >= 2 && am) questions.push({ q: qm[1].trim(), options, answer: am[1].toUpperCase() });
   }
-  return { passage: (passagePart || '').replace(/^PASSAGE:\s*/i, '').trim(), questions };
+  const clean = (x: string) => x.replace(/\*\*/g, '').replace(/^#{1,3}\s/gm, '').trim();
+  return { passage: clean((passagePart || '').replace(/^PASSAGE:\s*/i, '')), questions: questions.map((q) => ({ ...q, q: clean(q.q), options: q.options.map(clean) })) };
 }
 
 const WRITING_PROMPTS = [
@@ -118,9 +119,11 @@ export const IELTSPrepPage: React.FC = () => {
       const q = kind === 'listening'
         ? 'Create an IELTS Listening practice test. First write a natural spoken conversation/transcript of about 220 words (two speakers, everyday topic like booking a course). Then exactly 5 MCQ questions about details in it. Use EXACTLY this format and nothing else:\nPASSAGE:\n<transcript>\nQUESTIONS:\n1. <question>\nA. <option>\nB. <option>\nC. <option>\nD. <option>\nANSWER: <letter>\n(repeat for 2-5)'
         : 'Create an IELTS Reading practice test. First write an academic passage of about 300 words on a science/history topic. Then exactly 5 MCQ questions about it. Use EXACTLY this format and nothing else:\nPASSAGE:\n<passage>\nQUESTIONS:\n1. <question>\nA. <option>\nB. <option>\nC. <option>\nD. <option>\nANSWER: <letter>\n(repeat for 2-5)';
-      const parsed = parseTest(await askBrain(q));
+      let parsed = parseTest(await askBrain(q));
+      if (parsed.questions.length < 3) parsed = parseTest(await askBrain(q)); // one auto-retry
       if (!parsed.questions.length) throw new Error('parse');
       setTest(parsed);
+      startTimer(10); // 10-minute exam timer
     } catch { setError('Could not create the test — please try again.'); }
     finally { setBusy(''); }
   };
@@ -233,6 +236,13 @@ export const IELTSPrepPage: React.FC = () => {
                     {busy === tab ? 'Creating test…' : test ? 'New Test' : 'Start Mock Test'}
                   </button>
                 </div>
+                {busy === tab && (
+                  <div className="mt-5 rounded-2xl bg-horizon-muted/60 p-6 text-center">
+                    <div className="ai-gradient-bg mx-auto h-10 w-10 animate-spin rounded-full" style={{ mask: 'radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0)', WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0)' }} />
+                    <p className="mt-3 text-sm font-bold text-horizon-text">Examiner is preparing your {tab} test…</p>
+                    <p className="mt-1 text-xs text-horizon-subtext">This usually takes 5–15 seconds. Please wait, do not close the page.</p>
+                  </div>
+                )}
                 {!test && !busy && (
                   <p className="mt-3 text-sm text-horizon-subtext">
                     {tab === 'listening'
@@ -261,7 +271,18 @@ export const IELTSPrepPage: React.FC = () => {
                         <p className="whitespace-pre-wrap text-sm leading-relaxed text-horizon-text">{test.passage}</p>
                       </div>
                     )}
-                    <div className="mt-5 space-y-4">
+                    <div className="mt-5 flex flex-wrap items-center gap-3 text-xs font-bold text-horizon-subtext">
+                      <span>Answered {Object.keys(picked).length}/{test.questions.length}</span>
+                      <div className="h-2 min-w-28 flex-1 overflow-hidden rounded-full bg-horizon-muted">
+                        <div className="ai-gradient-bg h-full rounded-full transition-all" style={{ width: `${(Object.keys(picked).length / test.questions.length) * 100}%` }} />
+                      </div>
+                      {secondsLeft > 0 && !checked && (
+                        <span className={`inline-flex items-center gap-1 font-display text-base font-extrabold ${secondsLeft < 60 ? 'text-red-500' : 'text-violet-600'}`}>
+                          <Timer className="h-4 w-4" /> {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-4 space-y-4">
                       {test.questions.map((q, i) => (
                         <div key={i} className="rounded-2xl border border-horizon-border p-4">
                           <p className="text-sm font-bold text-horizon-text">{i + 1}. {q.q}</p>
@@ -295,6 +316,7 @@ export const IELTSPrepPage: React.FC = () => {
                         🏆 Score: {score}/{test.questions.length}
                         <span className="block text-xs font-semibold text-horizon-subtext">
                           {score === test.questions.length ? 'Perfect! Try a new test.' : 'Green = correct answer. Try a new test to improve.'}
+                          <span className="mt-1 block">Estimated {tab} band from this mini test: <strong className="text-violet-600">{(4 + (score / test.questions.length) * 5).toFixed(1)}</strong> (practice estimate only)</span>
                         </span>
                       </p>
                     )}
@@ -322,6 +344,9 @@ export const IELTSPrepPage: React.FC = () => {
                     </button>
                     {secondsLeft > 0 && <span className="font-display text-base font-extrabold text-violet-600">
                       {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, '0')}</span>}
+                  </div>
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-horizon-muted">
+                    <div className={`h-full rounded-full transition-all ${words >= WRITING_PROMPTS[promptIdx].min ? 'bg-emerald-500' : 'ai-gradient-bg'}`} style={{ width: `${Math.min(100, (words / WRITING_PROMPTS[promptIdx].min) * 100)}%` }} />
                   </div>
                   <textarea rows={12} value={essay} onChange={(e) => setEssay(e.target.value)}
                     placeholder="Write your essay here…" className={`${inputCls} mt-3 leading-relaxed`} />
@@ -368,7 +393,11 @@ export const IELTSPrepPage: React.FC = () => {
                   <textarea rows={5} value={transcript} onChange={(e) => setTranscript(e.target.value)}
                     placeholder="Your spoken words will appear here. You can also type your answer."
                     className={`${inputCls} mt-3 leading-relaxed`} />
-                  <button type="button" disabled={!!busy || transcript.trim().split(/\s+/).length < 10} onClick={checkSpeaking}
+                  <p className="mt-2 text-xs font-semibold text-horizon-subtext">
+                    Your answer: {transcript.trim() ? transcript.trim().split(/\s+/).length : 0} words
+                    {transcript.trim().split(/\s+/).filter(Boolean).length < 10 ? ' — speak or type at least 10 words, then get feedback.' : ' — ready for feedback.'}
+                  </p>
+                  <button type="button" disabled={!!busy || transcript.trim().split(/\s+/).filter(Boolean).length < 10} onClick={checkSpeaking}
                     className="ai-gradient-bg mt-4 w-full rounded-xl px-4 py-3 text-sm font-bold text-white shadow-md shadow-violet-500/30 disabled:opacity-50">
                     {busy === 'speaking' ? 'Examiner is checking…' : 'Get Speaking Band Feedback'}
                   </button>
