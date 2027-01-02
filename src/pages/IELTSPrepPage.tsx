@@ -174,7 +174,14 @@ export const IELTSPrepPage: React.FC = () => {
   };
 
   const tabBtn = (id: Tab, label: string, Icon: React.ElementType) => (
-    <button type="button" onClick={() => { setTab(id); setError(''); }}
+    <button type="button" onClick={() => {
+      if ((id === 'listening' || id === 'reading') && id !== tab) {
+        // fresh exam per module: never carry the other module's test over
+        setTest(null); setPicked({}); setChecked(false); setShowTranscript(false);
+        window.speechSynthesis?.cancel(); setPlaying(false);
+      }
+      setTab(id); setError('');
+    }}
       className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all ${tab === id ? 'ai-gradient-bg text-white shadow-md shadow-violet-500/30' : 'bg-horizon-surface text-horizon-subtext shadow-card hover:text-horizon-text'}`}>
       <Icon className="h-3.5 w-3.5" /> {label}
     </button>
