@@ -60,6 +60,8 @@ export const Footer: React.FC = () => {
             <li><Link to="/auth" className="hover:text-horizon-primary">Free & Premium Plans</Link></li>
             <li><a href="/#about" className="hover:text-horizon-primary">About Us</a></li>
             <li><a href="/#contact" className="hover:text-horizon-primary">Contact Us</a></li>
+            <li><Link to="/privacy" className="hover:text-horizon-primary">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="hover:text-horizon-primary">Terms of Use</Link></li>
           </ul>
         </div>
       </div>
