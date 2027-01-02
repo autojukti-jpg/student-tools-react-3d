@@ -42,6 +42,8 @@ const DashboardPage = lazy(() =>
 );
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })));
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })));
+const PrivacyPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import('./pages/LegalPage').then((m) => ({ default: m.TermsPage })));
 
 const RouteFallback = () => (
   <PageContainer>
@@ -81,6 +83,8 @@ export const App: React.FC = () => {
                         <Route path="/dashboard" element={<DashboardPage />} />
                         <Route path="/auth" element={<AuthPage />} />
                         <Route path="/admin" element={<AdminPage />} />
+                        <Route path="/privacy" element={<PrivacyPage />} />
+                        <Route path="/terms" element={<TermsPage />} />
                       </Routes>
                     </AnimatePresence>
                   </Suspense>
